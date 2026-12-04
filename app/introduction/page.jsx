@@ -4,6 +4,7 @@ import Link from 'next/link';
 import Weather from '@/app/introduction/weather';
 import Visit from '@/app/introduction/visit';
 import HeroStats from '@/app/introduction/HeroStats';
+import ScrollHint from '@/app/introduction/ScrollHint';
 import BaseDial from '@/components/dial/BaseDial';
 import TypedText from '@/components/typed/index';
 import Reveal from '@/components/motion/Reveal';
@@ -89,10 +90,8 @@ export default function Introduction() {
         </div>
 
         {/* 아래로 스크롤 안내 */}
-        <a href="#about" className={styles.scrollHint}>
-          <span>SCROLL</span>
-          <span className={styles.scrollLine}></span>
-        </a>
+        {/* 스크롤하면 사라지고, 맨 위로 오면 다시 보인다 */}
+        <ScrollHint />
       </section>
 
       {/* ───────── 소개 ───────── */}

@@ -246,6 +246,17 @@
   letter-spacing: 0.3em;
   color: var(--color-text-disabled);
   text-decoration: none;
+  /* 스크롤하면 서서히 사라지고, 다시 올라오면 나타난다 */
+  transition:
+    opacity 0.4s ease,
+    transform 0.4s ease;
+}
+
+/* 스크롤을 내렸을 때: 아래로 살짝 내려가며 사라짐 */
+.scrollHintHidden {
+  opacity: 0;
+  transform: translate(-50%, 16px);
+  pointer-events: none;
 }
 
 /* 위에서 아래로 흐르는 선 */
