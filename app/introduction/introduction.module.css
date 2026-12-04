@@ -212,10 +212,12 @@
   border-top: 1px solid var(--color-border);
 }
 
+/* 그라데이션 숫자: 줄 높이 1 이면 글자 윗부분이 잘리므로 1.2 + 위 여백 */
 .statValue {
+  padding-top: 2px;
   font-size: 2.6rem;
   font-weight: 700;
-  line-height: 1;
+  line-height: 1.2;
   background: var(--gradient-brand);
   -webkit-background-clip: text;
   background-clip: text;
@@ -392,12 +394,18 @@
   transform: scale(1.4);
 }
 
-/* 큰 숫자 (예: 0건, 50+) */
+/* 큰 숫자 (예: 0건, 50+)
+   ※ 그라데이션 글자(background-clip: text)는 line-height 가 1 이면
+     한글 윗부분이 잘려 보인다. 줄 높이를 넉넉히 주고 위쪽 여백을 조금 둔다. */
 .featuredValue {
   position: relative;
-  font-size: 3rem;
+  align-self: flex-start;
+  padding: 4px 36px 2px 0; /* 오른쪽은 ↗ 화살표와 겹치지 않도록 */
+  font-size: 2.8rem;
   font-weight: 700;
-  line-height: 1;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  word-break: keep-all;
   background: var(--gradient-brand);
   -webkit-background-clip: text;
   background-clip: text;
@@ -406,29 +414,41 @@
 
 .featuredLabel {
   position: relative;
-  margin-top: 14px;
+  margin-top: 10px;
   font-size: 1.05rem;
   font-weight: 500;
-  line-height: 1.5;
+  line-height: 1.55;
   color: var(--color-text-primary);
+  word-break: keep-all;
+  margin-bottom: 24px; /* 아래 회사·프로젝트 영역과 최소 간격 */
 }
 
+/* 카드 아래쪽: 회사(작은 글씨) 위 / 프로젝트 이름 아래로 세로 정렬
+   - 프로젝트 이름이 길어도 회사 이름이 "MDS테/크" 처럼 쪼개지지 않는다. */
 .featuredFooter {
+  position: relative;
   display: flex;
-  align-items: baseline;
-  gap: 8px;
+  flex-direction: column;
+  gap: 4px;
   margin-top: auto;
-  padding-top: 24px;
-}
-
-.featuredName {
-  font-weight: 700;
-  color: var(--color-text-primary);
+  padding-top: 20px;
+  border-top: 1px dashed var(--color-border);
 }
 
 .featuredCompany {
-  font-size: 0.85rem;
-  color: var(--color-text-secondary);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--brand);
+  white-space: nowrap;
+}
+
+.featuredName {
+  font-size: 1.02rem;
+  font-weight: 700;
+  line-height: 1.45;
+  color: var(--color-text-primary);
+  word-break: keep-all;
 }
 
 .featuredStack {
@@ -563,7 +583,7 @@
   }
 
   .featuredValue {
-    font-size: 2.4rem;
+    font-size: 2.2rem;
   }
 
   .ctaBand {

@@ -12,6 +12,7 @@
  *      projects: [
  *        {
  *          name: '프로젝트 이름',
+ *          shortName: '짧은 이름',  // (선택) 이름이 길 때 기술 스택 화면 등 좁은 곳에서 대신 보여준다
  *          period: '프로젝트 기간',
  *          link: '사이트 주소 (없으면 빈 문자열)',
  *          overview: ['개요 한 줄', ...],
@@ -39,7 +40,7 @@ export const CAREER = [
         link: 'https://www.mdstech.co.kr/',
         overview: [
           '회사 공식 홈페이지를 Next.js 16 기반으로 새로 만들고, 게시판·문의·메인 화면을 직접 관리하는 관리자(CMS)까지 함께 구축',
-          '화면 개발부터 백엔드 API 연동, Docker·Jenkins·Nginx 배포 환경까지 담당',
+          '화면 개발부터 백엔드 API 연동, 네이버 클라우드(NCP) 인프라와 Docker·Jenkins·Nginx 배포 환경까지 담당',
         ],
         achievements: [
           {
@@ -48,12 +49,25 @@ export const CAREER = [
               '게시판·문의·개발자 문의·메인 카드뉴스·관리자 계정 관리 화면 개발',
               'JWT 로그인 및 리프레시 토큰 자동 재발급 연동',
               'Tiptap 에디터 확장 (이미지 크기·정렬·캡션, 유튜브, 표, 서식 도구 막대)',
-              '이미지 업로드 시 미리보기에서 위치·확대를 조정한 뒤 S3 에 업로드',
+              '이미지 업로드 시 미리보기에서 위치·확대를 조정한 뒤 NCP 오브젝트 스토리지에 업로드',
+            ],
+          },
+          {
+            text: '인프라 구성 (네이버 클라우드)',
+            details: [
+              '개발 서버와 운영 서버를 분리해 개발 서버가 멈춰도 홈페이지는 정상 운영되도록 구성 변경',
+              'CDN 을 앞에 두어 이미지·JS·폰트는 CDN 에서 바로 응답하고, 나머지 요청만 운영 서버 Nginx 로 전달',
+              '운영 서버의 Next.js·백엔드 API 는 서버 안쪽에서만 열고 외부에는 Nginx 만 노출',
+              'Cloud DB(MySQL)는 인터넷과 분리된 비공개 구역에 두고 운영·개발 DB 를 분리',
+              'ACG(방화벽)로 포트별 접근을 제한해 관리자·개발 사이트·Jenkins 는 사무실에서만 접근',
+              '공지 첨부파일·업로드 파일은 Object Storage 에 따로 보관',
             ],
           },
           {
             text: '배포·운영',
             details: [
+              'dev 브랜치는 개발 사이트에 자동 반영, main 브랜치는 Jenkins 가 Docker 이미지로 빌드해 Container Registry 에 올리고 운영 서버가 받아 교체',
+              '배포 후 CDN 캐시 비우기(Purge)까지 자동으로 처리해 새 화면이 바로 보이도록 구성',
               '두 개의 포트를 번갈아 띄우는 Nginx 무중단 배포 구성',
               'CSP 헤더, 허용 메서드 제한, 관리자 경로 접근 제한, 문의 폼 봇 방지 등 보안 설정',
               '글 저장·삭제 시 사용자 화면 캐시를 바로 비우도록 개선',
@@ -62,7 +76,7 @@ export const CAREER = [
           '다국어(한/영) 사이트 - 영문 검수본 1,308건을 엑셀로 추출·반영하는 스크립트를 만들어 번역 반영 작업 자동화',
           '전 페이지 canonical·공유 미리보기 이미지(og:image) 적용, GA4 연동',
         ],
-        stack: ['Next.js', 'React', 'Redux Toolkit', 'Tiptap', 'GSAP', 'Three.js', 'AWS S3', 'Docker', 'Jenkins', 'Nginx'],
+        stack: ['Next.js', 'React', 'Redux Toolkit', 'Tiptap', 'GSAP', 'Three.js', 'NCP', 'NCP Object Storage', 'NCP CDN', 'Container Registry', 'MySQL', 'Docker', 'Jenkins', 'Nginx'],
         highlight: { value: '무중단 배포', label: '포트를 번갈아 띄우는 Nginx 배포로 운영 중단 없이 반영' },
       },
       {
@@ -98,6 +112,7 @@ export const CAREER = [
       },
       {
         name: '5G 기반 경호 업무를 위한 차세대 무선통신 시스템 개발',
+        shortName: '5G 경호 무선통신 시스템',
         period: '2024-02-01 ~ 2026-12-23',
         link: '',
         overview: [

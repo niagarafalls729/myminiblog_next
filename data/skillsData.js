@@ -51,7 +51,9 @@ export const SKILL_GROUPS = [
     title: 'Infra / DevOps',
     emoji: '☁️',
     skills: [
-      { name: 'AWS (EC2, DMS, S3)', match: ['aws', 'aws s3'] },
+      { name: 'AWS (EC2, DMS)', match: ['aws'] },
+      // 네이버 클라우드 - MDS테크 홈페이지 인프라 (서버, Object Storage, CDN, Container Registry)
+      { name: 'NCP (Server, Object Storage, CDN)', match: ['ncp', 'ncp object storage', 'ncp cdn', 'container registry'] },
       { name: 'Azure', match: ['azure'] },
       { name: 'Docker', match: ['docker'] },
       { name: 'Jenkins (CI/CD)', match: ['jenkins'] },
@@ -70,11 +72,16 @@ export const SKILL_GROUPS = [
 ];
 
 /**
- * 이 기술을 쓴 경력 프로젝트 이름 목록을 찾는다.
+ * 이 기술을 쓴 경력 프로젝트 목록을 찾는다.
  * (careerData.js 의 stack 과 match 를 소문자로 비교)
+ *
+ * 돌려주는 값: [{ label, fullName, company }, ...]
+ *  - label    : 화면에 보여줄 이름 (shortName 이 있으면 짧은 이름)
+ *  - fullName : 프로젝트 전체 이름 (마우스를 올리면 보여준다)
+ *  - company  : 회사 이름
  */
 export function findProjectsUsingSkill(skill) {
-  const projectNames = [];
+  const projects = [];
 
   for (const company of CAREER) {
     for (const project of company.projects) {
@@ -82,12 +89,30 @@ export function findProjectsUsingSkill(skill) {
         skill.match.includes(tech.toLowerCase())
       );
       if (usesSkill) {
-        projectNames.push(project.name);
+        projects.push({
+          label: project.shortName || project.name,
+          fullName: project.name,
+          company: company.company,
+        });
       }
     }
   }
 
-  return projectNames;
+  return projects;
+}
+
+/**
+ * 기술 하나가 쓰인 곳 전체 = 경력 프로젝트 + 따로 적은 사용처(extra, 예: 이 블로그)
+ * extra 는 회사가 없으므로 company 를 비워 둔다.
+ */
+export function findAllUsages(skill) {
+  const extraUsages = (skill.extra || []).map(name => ({
+    label: name,
+    fullName: name,
+    company: '',
+  }));
+
+  return [...findProjectsUsingSkill(skill), ...extraUsages];
 }
 
 /**

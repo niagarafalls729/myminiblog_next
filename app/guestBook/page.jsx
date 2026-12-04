@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
-import BaseTableList from '../../components/table/BaseTableList';
+import BoardList from '@/components/board/BoardList';
 import { axiosGet } from '../../api/baseGet';
 import PageHeader from '@/components/layout/PageHeader';
 import { IoAdd } from 'react-icons/io5';
@@ -49,7 +49,6 @@ const formatDate = dateString => {
 export default function GuestBook() {
   const searchParams = useSearchParams();
   const router = useRouter();
-  const [isMobile, setIsMobile] = useState(false);
 
   // URL에서 페이지 파라미터 읽기 (기본값: 1)
   const urlPage = parseInt(searchParams.get('page')) || 1;
@@ -65,36 +64,6 @@ export default function GuestBook() {
   // 마지막으로 불러오기를 끝낸 페이지 번호 → 지금 페이지와 다르면 "로딩 중"
   const [loadedPage, setLoadedPage] = useState(null);
   const loading = loadedPage !== urlPage;
-
-  // 모바일 체크
-  useEffect(() => {
-    const checkMobile = () => {
-      setIsMobile(window.innerWidth <= 768);
-    };
-
-    checkMobile();
-    window.addEventListener('resize', checkMobile);
-
-    return () => window.removeEventListener('resize', checkMobile);
-  }, []);
-
-  const columns = [
-    { id: 'TITLE', label: '제목', width: '70%', padding: '20px' },
-    {
-      id: 'AUTHOR',
-      label: '작성자',
-      align: 'center',
-      width: '15%',
-      padding: '16px 8px',
-    },
-    {
-      id: 'CREATED_AT',
-      label: '작성일',
-      align: 'center',
-      width: '15%',
-      padding: '16px 8px',
-    },
-  ];
 
   // 페이지가 바뀔 때마다 목록을 불러온다.
   useEffect(() => {
@@ -138,26 +107,24 @@ export default function GuestBook() {
     };
   }, [urlPage]);
 
-  // 화면에 보여줄 목록
-  // PC에서만 제목 뒤에 댓글 수를 붙인다. (모바일은 배지로 표시)
-  // ※ 그릴 때 계산하므로 화면 크기가 바뀌어도 바로 반영된다.
-  const displayRows = rows.map(row =>
-    !isMobile && row.COMMENT_COUNT > 0
-      ? { ...row, TITLE: `${row.TITLE} (${row.COMMENT_COUNT})` }
-      : row
-  );
+  // 게시판 목록 컴포넌트(BoardList)가 쓰는 모양으로 바꾼다.
+  const items = rows.map(row => ({
+    id: row.GUESTBOOK_ID,
+    title: row.TITLE,
+    author: row.AUTHOR,
+    date: row.CREATED_AT,
+    commentCount: row.COMMENT_COUNT,
+  }));
 
-  const handlePageChange = newPage => {
-    console.log('페이지 변경:', newPage);
-    const nextPage = newPage + 1; // 0-based를 1-based로 변환
+  // 페이지 번호를 누르면 주소(?page=)를 바꾼다. → 위 useEffect 가 다시 불러온다.
+  const handlePageChange = nextPage => {
     router.push(`/guestBook?page=${nextPage}`);
   };
 
-  const handleRowClick = rowData => {
-    console.log('행 클릭:', rowData);
-    // 상세 페이지로 이동
-    if (rowData && rowData.GUESTBOOK_ID) {
-      router.push(`/guestBook/detail/${rowData.GUESTBOOK_ID}`);
+  // 글을 누르면 상세 화면으로
+  const handleItemClick = item => {
+    if (item && item.id) {
+      router.push(`/guestBook/detail/${item.id}`);
     }
   };
 
@@ -174,17 +141,15 @@ export default function GuestBook() {
         </Link>
       </PageHeader>
 
-      <BaseTableList
-        columns={columns}
-        rows={displayRows}
-        onRowClick={handleRowClick}
-        useUrl="guestBook"
-        pagination={pagination}
-        onPageChange={handlePageChange}
+      <BoardList
+        items={items}
         loading={loading}
-        variant="minimal"
-        hoverEffect={true}
-        striped={false}
+        page={urlPage}
+        totalPages={pagination.totalPages || 0}
+        totalCount={pagination.total || 0}
+        onPageChange={handlePageChange}
+        onItemClick={handleItemClick}
+        emptyMessage="아직 방명록이 없어요. 첫 글을 남겨주세요!"
       />
     </div>
   );

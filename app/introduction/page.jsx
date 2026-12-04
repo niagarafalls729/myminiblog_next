@@ -91,7 +91,7 @@ export default function Introduction() {
           <p className={styles['about_me']}>
             저는 7년 이상 웹 서비스를 만들어 온 풀스택 개발자입니다.
             <br /> 화면(Next.js, Vue)부터 API 서버(Spring, Node.js), DB(Oracle,
-            Redis), 배포·인프라(AWS, Docker, Nginx)까지 직접 다룹니다.
+            Redis), 배포·인프라(AWS·NCP, Docker, Nginx)까지 직접 다룹니다.
             <br /> 중복 결제, 매일 반복되던 서버 다운처럼 서비스를 멈추게 하는
             문제를 원인까지 파고들어 해결해 왔습니다.
             <br /> 지금 보고 계신 이 블로그도 Next.js, Node.js, Oracle, PM2,
@@ -119,11 +119,12 @@ export default function Introduction() {
                 <div className={styles.featuredLabel}>
                   {project.highlight.label}
                 </div>
+                {/* 회사(작게) → 프로젝트 이름 순서로 세로 배치 */}
                 <div className={styles.featuredFooter}>
-                  <span className={styles.featuredName}>{project.name}</span>
                   <span className={styles.featuredCompany}>
                     {project.company}
                   </span>
+                  <span className={styles.featuredName}>{project.name}</span>
                 </div>
                 <div className={styles.featuredStack}>
                   {project.stack.slice(0, 3).map(tech => (

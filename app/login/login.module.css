@@ -1,422 +1,460 @@
-.mo {
-  position: absolute;
-  top: 0;
-  left: 0;
-  z-index: 5;
-  object-fit: cover;
-  height: 100vh;
-  width: 100vh;
-}
-.pc {
-  position: absolute;
-  top: 71px;
-  left: 0;
-  z-index: 5;
-  -o-object-fit: cover;
-  object-fit: cover;
-  height: 80%;
-  width: 100%;
-}
+/* ───────────────────────────────────────────────
+ * 로그인 / 회원가입 화면
+ *   가운데 큰 카드 = 왼쪽 소개 패널(그라데이션) + 오른쪽 입력 폼
+ * 색·모서리·그림자는 globals.css 의 토큰을 쓴다.
+ * ─────────────────────────────────────────────── */
 
-.main_login {
+/* 화면 전체 (위쪽 메뉴 높이만큼 뺀 높이) */
+.page {
   position: relative;
-  width: 100%;
-  height: calc(100vh - 85px);
-  /* background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); */
   display: flex;
   align-items: center;
   justify-content: center;
+  min-height: calc(100vh - 85px);
+  padding: 48px 20px;
   overflow: hidden;
 }
 
-.main_login::before {
-  content: '';
+/* 배경의 은은한 빛 두 개
+   ※ 화면 밖으로 나가게 두면 .page 의 overflow: hidden 에 잘려 경계선이 보이므로
+     번지는 범위(blur)까지 화면 안쪽에 들어오도록 위치를 잡는다. */
+.glow {
   position: absolute;
-  top: -50%;
-  left: -50%;
-  width: 200%;
-  height: 200%;
-  background: radial-gradient(
-    circle,
-    rgba(255, 0, 255, 0.15) 0%,
-    rgba(255, 20, 147, 0.12) 20%,
-    rgba(138, 43, 226, 0.1) 40%,
-    rgba(75, 0, 130, 0.08) 60%,
-    transparent 80%
-  );
-  animation: float 8s ease-in-out infinite;
-  box-shadow: inset 0 0 100px rgba(255, 0, 255, 0.2);
-}
-
-.main_login::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="50" cy="50" r="1" fill="rgba(255,255,255,0.1)"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+  border-radius: 50%;
+  filter: blur(90px);
   opacity: 0.3;
   pointer-events: none;
-  animation: float 12s ease-in-out infinite reverse;
 }
 
-/* 추가 움직이는 배경 요소들 */
-.main_login .floating-element-1 {
-  content: '';
-  position: absolute;
-  top: 20%;
+.glowPink {
+  top: 18%;
   left: 10%;
-  width: 150px;
-  height: 150px;
-  background: radial-gradient(
-    circle,
-    rgba(255, 20, 147, 0.3) 0%,
-    rgba(255, 105, 180, 0.2) 30%,
-    rgba(138, 43, 226, 0.15) 60%,
-    transparent 80%
-  );
-  border-radius: 50%;
-  animation: float 15s ease-in-out infinite;
-  animation-delay: -2s;
-  box-shadow: 0 0 30px rgba(255, 20, 147, 0.4);
+  width: 320px;
+  height: 320px;
+  background: #ec4899;
 }
 
-.main_login .floating-element-2 {
-  content: '';
-  position: absolute;
-  top: 70%;
-  right: 15%;
-  width: 100px;
-  height: 100px;
-  background: radial-gradient(
-    circle,
-    rgba(0, 255, 127, 0.4) 0%,
-    rgba(50, 205, 50, 0.3) 40%,
-    rgba(32, 178, 170, 0.2) 70%,
-    transparent 85%
-  );
-  border-radius: 50%;
-  animation: float 18s ease-in-out infinite;
-  animation-delay: -5s;
-  box-shadow: 0 0 25px rgba(0, 255, 127, 0.5);
+.glowViolet {
+  right: 10%;
+  bottom: 14%;
+  width: 360px;
+  height: 360px;
+  background: #8b5cf6;
 }
 
-.main_login .floating-element-3 {
-  content: '';
-  position: absolute;
-  top: 40%;
-  left: 80%;
-  width: 80px;
-  height: 80px;
-  background: radial-gradient(
-    circle,
-    rgba(255, 215, 0, 0.5) 0%,
-    rgba(255, 165, 0, 0.4) 35%,
-    rgba(255, 69, 0, 0.3) 65%,
-    transparent 80%
-  );
-  border-radius: 50%;
-  animation: float 20s ease-in-out infinite;
-  animation-delay: -8s;
-  box-shadow: 0 0 20px rgba(255, 215, 0, 0.6);
+[data-theme='dark'] .glow {
+  opacity: 0.18;
 }
 
-.main_login .floating-element-4 {
-  content: '';
-  position: absolute;
-  top: 80%;
-  left: 60%;
-  width: 120px;
-  height: 120px;
-  background: radial-gradient(
-    circle,
-    rgba(30, 144, 255, 0.4) 0%,
-    rgba(0, 191, 255, 0.3) 30%,
-    rgba(138, 43, 226, 0.25) 60%,
-    transparent 80%
-  );
-  border-radius: 50%;
-  animation: float 16s ease-in-out infinite;
-  animation-delay: -3s;
-  box-shadow: 0 0 35px rgba(30, 144, 255, 0.5);
-}
-
-@keyframes float {
-  0% {
-    transform: translateY(-100px) rotate(0deg) scale(0.8);
-  }
-  25% {
-    transform: translateY(80px) rotate(90deg) scale(1.3);
-  }
-  50% {
-    transform: translateY(-120px) rotate(180deg) scale(0.7);
-  }
-  75% {
-    transform: translateY(100px) rotate(270deg) scale(1.4);
-  }
-  100% {
-    transform: translateY(-100px) rotate(360deg) scale(0.8);
-  }
-}
-
-.tabContainer {
-  background: rgba(255, 255, 255, 0.95);
-  backdrop-filter: blur(20px);
-  border-radius: 20px;
-  box-shadow:
-    0 20px 40px rgba(0, 0, 0, 0.1),
-    0 0 0 1px rgba(255, 255, 255, 0.2);
-  overflow: hidden;
+/* ───────── 가운데 카드 ───────── */
+.card {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 1fr 1.1fr;
   width: 100%;
-  max-width: 400px;
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  transform: translateY(0);
-  transition: all 0.3s ease;
-}
-
-.tabContainer:hover {
-  transform: translateY(-5px);
-  box-shadow:
-    0 25px 50px rgba(0, 0, 0, 0.15),
-    0 0 0 1px rgba(255, 255, 255, 0.3);
-}
-
-.tabs {
-  display: flex;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
-  background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
-  position: relative;
-}
-
-.tab {
-  flex: 1;
-  padding: 20px 24px;
-  background: none;
-  border: none;
-  font-size: 1.1rem;
-  font-weight: 600;
-  color: #6c757d;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  position: relative;
+  max-width: 920px;
+  min-height: 560px;
+  border: 1px solid var(--color-border);
+  border-radius: 28px;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-lg);
   overflow: hidden;
 }
 
-.tab::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: -100%;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    rgba(255, 255, 255, 0.4),
-    transparent
-  );
-  transition: left 0.5s ease;
+/* 한글 단어 중간에서 줄바꿈되지 않도록 (globals.css 의 div { word-break: break-all } 무시) */
+.card,
+.card div {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
 }
 
-.tab:hover::before {
-  left: 100%;
-}
-
-.tab:hover {
-  background: linear-gradient(
-    135deg,
-    rgba(255, 255, 255, 0.8) 0%,
-    rgba(255, 255, 255, 0.6) 100%
-  );
-  color: #495057;
-  transform: translateY(-2px);
-}
-
-.tab.active {
-  color: #667eea;
-  background: linear-gradient(
-    135deg,
-    rgba(102, 126, 234, 0.1) 0%,
-    rgba(118, 75, 162, 0.1) 100%
-  );
+/* ───────── 왼쪽: 소개 패널 ───────── */
+.intro {
   position: relative;
-}
-
-.tab.active::after {
-  content: '';
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  width: 100%;
-  height: 3px;
-  background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
-  border-radius: 2px 2px 0 0;
-}
-
-.passwordInput {
-  position: relative;
-  width: 100%;
-}
-
-.passwordToggle {
-  position: absolute;
-  right: 12px;
-  top: 66%;
-  transform: translateY(-50%);
-  background: rgba(102, 126, 234, 0.1);
-  border: none;
-  color: #667eea;
-  cursor: pointer;
-  padding: 8px;
-  border-radius: 50%;
-  transition: all 0.3s ease;
-  width: 36px;
-  height: 36px;
   display: flex;
-  align-items: center;
-  justify-content: center;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 32px;
+  padding: 44px 40px;
+  background:
+    radial-gradient(circle at 20% 15%, rgba(255, 255, 255, 0.22), transparent 45%),
+    radial-gradient(circle at 85% 90%, rgba(255, 255, 255, 0.12), transparent 40%),
+    var(--gradient-brand);
+  color: #ffffff;
+  overflow: hidden;
 }
 
-.passwordToggle:hover {
-  background: rgba(102, 126, 234, 0.2);
-  color: #5a6fd8;
-  transform: translateY(-50%) scale(1.1);
-  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+/* 패널 오른쪽 아래 장식 원 */
+.intro::after {
+  content: '';
+  position: absolute;
+  right: -90px;
+  bottom: -90px;
+  width: 260px;
+  height: 260px;
+  border: 40px solid rgba(255, 255, 255, 0.1);
+  border-radius: 50%;
 }
 
-.passwordToggle:active {
-  transform: translateY(-50%) scale(0.95);
+.logo {
+  position: relative;
+  z-index: 1;
+  align-self: flex-start;
+  color: #ffffff;
+  font-size: 1.35rem;
+  font-weight: 700;
+  text-decoration: none;
 }
 
-.passwordToggle svg {
-  font-size: 0.9rem;
+.logoDot {
+  color: #ffe4f1;
 }
 
-/* 다크모드 스타일 */
-[data-theme='dark'] .tabContainer {
-  background: rgba(30, 30, 30, 0.95);
-  box-shadow:
-    0 20px 40px rgba(0, 0, 0, 0.4),
-    0 0 0 1px rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+.introText {
+  position: relative;
+  z-index: 1;
 }
 
-[data-theme='dark'] .tabs {
-  background: linear-gradient(135deg, #2d2d2d 0%, #1e1e1e 100%);
-  border-bottom-color: rgba(255, 255, 255, 0.1);
-}
-
-[data-theme='dark'] .tab {
-  color: #b0b0b0;
-}
-
-[data-theme='dark'] .tab:hover {
-  background: linear-gradient(
-    135deg,
-    rgba(255, 255, 255, 0.1) 0%,
-    rgba(255, 255, 255, 0.05) 100%
-  );
+.introTitle {
+  margin: 0;
+  font-size: 2.1rem;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: -0.02em;
   color: #ffffff;
 }
 
-[data-theme='dark'] .tab.active {
-  color: #90caf9;
-  background: linear-gradient(
-    135deg,
-    rgba(144, 202, 249, 0.1) 0%,
-    rgba(33, 150, 243, 0.1) 100%
-  );
+.introDesc {
+  margin: 14px 0 0;
+  font-size: 1rem;
+  font-weight: 300;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.88);
 }
 
-[data-theme='dark'] .tab.active::after {
-  background: linear-gradient(90deg, #90caf9 0%, #2196f3 100%);
+/* 로그인하면 할 수 있는 것 목록 */
+.benefits {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-[data-theme='dark'] .passwordToggle {
-  background: rgba(144, 202, 249, 0.1);
-  color: #90caf9;
+.benefit {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.95rem;
+  color: rgba(255, 255, 255, 0.95);
 }
 
-[data-theme='dark'] .passwordToggle:hover {
-  background: rgba(144, 202, 249, 0.2);
-  color: #64b5f6;
-  box-shadow: 0 4px 12px rgba(144, 202, 249, 0.3);
+.benefitIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.18);
+  font-size: 1.05rem;
 }
 
-/* 추가적인 시각적 효과 */
-.formContent {
-  padding: 32px;
-  animation: fadeInUp 0.6s ease-out;
+/* ───────── 오른쪽: 입력 폼 ───────── */
+.formSide {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 28px;
+  padding: 44px 48px;
 }
 
-@keyframes fadeInUp {
+/* 로그인 / 회원가입 전환 탭 */
+.tabs {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 5px;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-variant);
+}
+
+/* 선택된 탭 뒤의 흰 배경 (회원가입이 선택되면 오른쪽으로 미끄러진다) */
+.tabSlider {
+  position: absolute;
+  top: 5px;
+  bottom: 5px;
+  left: 5px;
+  width: calc(50% - 5px);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.3s ease;
+}
+
+.tabsJoin .tabSlider {
+  transform: translateX(100%);
+}
+
+.tab {
+  position: relative;
+  z-index: 1;
+  padding: 10px 0;
+  border: none;
+  background: transparent;
+  color: var(--color-text-secondary);
+  font-size: 0.95rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.tabActive {
+  color: var(--brand);
+  font-weight: 700;
+}
+
+/* 폼 */
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  animation: formIn 0.35s ease;
+}
+
+@keyframes formIn {
   from {
     opacity: 0;
-    transform: translateY(30px);
+    transform: translateY(8px);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: none;
   }
 }
 
-/* 입력 필드 그룹 스타일링 */
-.inputGroup {
-  margin-bottom: 24px;
-  position: relative;
+.formHead {
+  margin-bottom: 4px;
 }
 
-/* 버튼 스타일링 */
-.loginButton {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  border: none;
-  color: white;
-  padding: 16px 32px;
-  border-radius: 12px;
+.formTitle {
+  margin: 0;
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--color-text-primary);
+}
+
+.formDesc {
+  margin: 6px 0 0;
+  font-size: 0.92rem;
+  color: var(--color-text-secondary);
+}
+
+/* 입력칸 하나 (라벨 + 상자 + 안내 문구) */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.fieldLabel {
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--color-text-primary);
+}
+
+/* 아이콘 + 입력 + (오른쪽 버튼) 을 감싼 상자 */
+.fieldBox {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 14px;
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+/* 안쪽 입력칸에 커서가 있으면 상자 테두리를 강조 */
+.fieldBox:focus-within {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 4px var(--brand-soft);
+}
+
+.fieldIcon {
+  display: inline-flex;
+  flex-shrink: 0;
   font-size: 1.1rem;
-  font-weight: 600;
+  color: var(--color-text-disabled);
+  transition: color 0.2s ease;
+}
+
+.fieldBox:focus-within .fieldIcon {
+  color: var(--brand);
+}
+
+.fieldInput {
+  flex: 1;
+  min-width: 0;
+  padding: 13px 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--color-text-primary);
+  font-size: 0.98rem;
+}
+
+.fieldInput::placeholder {
+  color: var(--color-text-disabled);
+}
+
+.fieldHelper {
+  font-size: 0.8rem;
+  color: var(--color-text-secondary);
+}
+
+/* 검사 결과: 오류 / 통과 */
+.fieldError .fieldBox {
+  border-color: var(--color-error);
+}
+
+.fieldError .fieldHelper {
+  color: var(--color-error);
+}
+
+.fieldOk .fieldBox {
+  border-color: var(--color-success);
+}
+
+.fieldOk .fieldHelper {
+  color: var(--color-success);
+}
+
+/* 비밀번호 보기 버튼 (입력칸 오른쪽 끝) */
+.eyeButton {
+  display: inline-flex;
+  flex-shrink: 0;
+  padding: 4px;
+  border: none;
+  background: transparent;
+  color: var(--color-text-disabled);
+  font-size: 1.15rem;
   cursor: pointer;
-  transition: all 0.3s ease;
-  width: 100%;
-  position: relative;
-  overflow: hidden;
+  transition: color 0.2s ease;
 }
 
-.loginButton::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: -100%;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    rgba(255, 255, 255, 0.2),
-    transparent
-  );
-  transition: left 0.5s ease;
+.eyeButton:hover {
+  color: var(--brand);
 }
 
-.loginButton:hover::before {
-  left: 100%;
+/* 제출 버튼 */
+.submit {
+  margin-top: 6px;
+  padding: 15px 0;
+  border: none;
+  border-radius: var(--radius-md);
+  background: var(--gradient-brand);
+  color: var(--color-on-brand);
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 10px 24px rgba(219, 39, 119, 0.25);
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    opacity 0.2s ease;
 }
 
-.loginButton:hover {
+.submit:hover:not(:disabled) {
   transform: translateY(-2px);
-  box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+  box-shadow: 0 14px 28px rgba(219, 39, 119, 0.32);
 }
 
-.loginButton:active {
-  transform: translateY(0);
+.submit:disabled {
+  opacity: 0.6;
+  cursor: wait;
 }
 
-/* 다크모드 버튼 */
-[data-theme='dark'] .loginButton {
-  background: linear-gradient(135deg, #90caf9 0%, #2196f3 100%);
+/* "아직 계정이 없으신가요? 회원가입" */
+.switchText {
+  margin: 0;
+  text-align: center;
+  font-size: 0.88rem;
+  color: var(--color-text-secondary);
 }
 
-[data-theme='dark'] .loginButton:hover {
-  box-shadow: 0 8px 25px rgba(144, 202, 249, 0.4);
+.switchButton {
+  margin-left: 6px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--brand);
+  font-size: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.switchButton:hover {
+  text-decoration: underline;
+}
+
+/* ───────── 모바일 ───────── */
+@media (max-width: 768px) {
+  .page {
+    align-items: flex-start;
+    padding: 20px 12px 40px;
+  }
+
+  /* 소개 패널은 위쪽 띠로 */
+  .card {
+    grid-template-columns: 1fr;
+    min-height: auto;
+    border-radius: 22px;
+  }
+
+  .intro {
+    gap: 16px;
+    padding: 26px 24px;
+  }
+
+  .introTitle {
+    font-size: 1.5rem;
+  }
+
+  .introDesc {
+    margin-top: 8px;
+    font-size: 0.9rem;
+  }
+
+  /* 모바일은 화면이 좁아 혜택 목록을 숨긴다 */
+  .benefits {
+    display: none;
+  }
+
+  .formSide {
+    gap: 22px;
+    padding: 26px 22px 30px;
+  }
+
+  .fieldInput {
+    font-size: 1rem; /* 아이폰에서 입력할 때 화면이 확대되지 않도록 16px */
+  }
+}
+
+/* "애니메이션 줄이기" 설정을 켠 사용자는 움직임 없이 */
+@media (prefers-reduced-motion: reduce) {
+  .form {
+    animation: none;
+  }
+
+  .tabSlider {
+    transition: none;
+  }
 }

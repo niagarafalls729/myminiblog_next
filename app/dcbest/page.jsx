@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
-import BaseTableList from '../../components/table/BaseTableList';
+import BoardList from '@/components/board/BoardList';
 import { axiosGet } from '../../api/baseGet';
 import PageHeader from '@/components/layout/PageHeader';
 
@@ -46,7 +46,6 @@ const formatDate = dateString => {
 export default function DCBest() {
   const searchParams = useSearchParams();
   const router = useRouter();
-  const [isMobile, setIsMobile] = useState(false);
 
   // URL에서 페이지 파라미터 읽기 (기본값: 1)
   const urlPage = parseInt(searchParams.get('page')) || 1;
@@ -59,55 +58,12 @@ export default function DCBest() {
     total: 0,
     totalPages: 0,
   });
-  const [searchTerm, setSearchTerm] = useState(urlSearch);
 
   // 지금 화면에 필요한 목록의 "요청 키" (페이지·검색어가 바뀌면 키도 바뀐다)
   const requestKey = `${urlPage}|${urlSearch}`;
   // 마지막으로 불러오기를 끝낸 요청 키 → 지금 키와 다르면 "로딩 중"
   const [loadedKey, setLoadedKey] = useState(null);
   const loading = loadedKey !== requestKey;
- 
-// 모바일 체크
-  useEffect(() => {
-    const checkMobile = () => {
-      setIsMobile(window.innerWidth <= 768);
-    };
-
-    // 컴포넌트 마운트 시 초기 실행
-    if (typeof window !== 'undefined') { // window 객체 존재 시에만 실행 보장
-      checkMobile(); 
-    }
-
-    window.addEventListener('resize', checkMobile);
-
-    return () => window.removeEventListener('resize', checkMobile);
-  }, []);
-
-  // 칸 너비 합계가 100% 가 되도록 맞춘다. (넘으면 작성일 칸이 잘려 보인다)
-  const columns = [
-    { id: 'TITLE', label: '제목', width: '63%', padding: '20px' },
-    {
-      id: 'AUTHOR',
-      label: '작성자',
-      align: 'center',
-      width: '13%',
-      padding: '16px 8px',
-    },
-    {
-      id: 'VIEW_COUNT',
-      label: '조회수',
-      align: 'center',
-      width: '9%',
-      padding: '16px 8px',
-    },
-    {
-      id: 'POST_DATE',
-      label: '작성일',
-      align: 'center',
-      width: '15%',
-      padding: '16px 8px',
-    },
-  ];
 
   // 페이지·검색어가 바뀔 때마다 목록을 불러온다.
   useEffect(() => {
@@ -153,33 +109,39 @@ export default function DCBest() {
     };
   }, [urlPage, urlSearch]);
 
-  const handlePageChange = newPage => {
-    console.log('페이지 변경:', newPage);
-    const nextPage = newPage + 1; // 0-based를 1-based로 변환
+  // 게시판 목록 컴포넌트(BoardList)가 쓰는 모양으로 바꾼다.
+  const items = rows.map(row => ({
+    id: row.POST_ID,
+    title: row.TITLE,
+    author: row.AUTHOR,
+    date: row.POST_DATE,
+    views: row.VIEW_COUNT,
+  }));
+
+  // 주소(?page=&search=)를 만든다. 주소가 바뀌면 위 useEffect 가 다시 불러온다.
+  const buildUrl = (pageNumber, keyword) => {
     const params = new URLSearchParams();
-    params.set('page', nextPage.toString());
-    if (searchTerm) {
-      params.set('search', searchTerm);
+    params.set('page', String(pageNumber));
+    if (keyword) {
+      params.set('search', keyword);
     }
-    router.push(`/dcbest?${params.toString()}`);
+    return `/dcbest?${params.toString()}`;
   };
 
-  const handleSearch = searchValue => {
-    console.log('검색:', searchValue);
-    setSearchTerm(searchValue);
-    const params = new URLSearchParams();
-    params.set('page', '1'); // 검색 시 첫 페이지로 이동
-    if (searchValue.trim()) {
-      params.set('search', searchValue.trim());
-    }
-    router.push(`/dcbest?${params.toString()}`);
+  // 페이지 번호를 누르면 검색어는 그대로 두고 페이지만 바꾼다.
+  const handlePageChange = nextPage => {
+    router.push(buildUrl(nextPage, urlSearch));
   };
 
-  const handleRowClick = rowData => {
-    console.log('행 클릭:', rowData);
-    // 상세 페이지로 이동
-    if (rowData && rowData.POST_ID) {
-      router.push(`/dcbest/detail/${rowData.POST_ID}`);
+  // 검색하면 첫 페이지부터 다시 보여준다.
+  const handleSearch = keyword => {
+    router.push(buildUrl(1, keyword));
+  };
+
+  // 글을 누르면 상세 화면으로
+  const handleItemClick = item => {
+    if (item && item.id) {
+      router.push(`/dcbest/detail/${item.id}`);
     }
   };
 
@@ -191,22 +153,23 @@ export default function DCBest() {
         description="디시인사이드 실시간 베스트 게시글을 서버에서 주기적으로 모아 보여줍니다."
       />
 
-      <div>
-        <BaseTableList
-          columns={columns}
-          rows={rows}
-          onRowClick={handleRowClick}
-          useUrl="dcbest"
-          pagination={pagination}
-          onPageChange={handlePageChange}
-          loading={loading}
-          variant="minimal"
-          hoverEffect={true}
-          striped={false}
-          searchValue={searchTerm}
-          onSearch={handleSearch}
-        />
-      </div>
+      <BoardList
+        items={items}
+        loading={loading}
+        page={urlPage}
+        totalPages={pagination.totalPages || 0}
+        totalCount={pagination.total || 0}
+        onPageChange={handlePageChange}
+        onItemClick={handleItemClick}
+        searchValue={urlSearch}
+        onSearch={handleSearch}
+        showCategory={true}
+        emptyMessage={
+          urlSearch
+            ? `"${urlSearch}" 검색 결과가 없어요.`
+            : '아직 모은 글이 없어요.'
+        }
+      />
     </div>
   );
 }
