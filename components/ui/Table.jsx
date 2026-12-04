@@ -1,5 +1,63 @@
 import styles from './Table.module.css';
 import { useEffect, useState } from 'react';
+import sanitizeHtml from '@/utils/sanitizeHtml';
+
+// 표 아래 페이지 이동 영역 (모바일 카드 / PC 표 둘 다 같은 모양을 쓴다)
+// - page 는 0 부터 시작하는 번호 (화면에는 +1 해서 보여준다)
+function TablePagination({
+  page,
+  rowsPerPage,
+  totalRows,
+  totalPages,
+  onPageChange,
+  searchValue,
+  onSearch,
+}) {
+  // 지금 보고 있는 글 범위 (예: 11 - 20)
+  const firstRow = totalRows === 0 ? 0 : page * rowsPerPage + 1;
+  const lastRow = Math.min((page + 1) * rowsPerPage, totalRows);
+  const pageCount = Math.max(totalPages, 1);
+
+  return (
+    <div className={styles.pagination}>
+      <div className={styles.paginationInfo}>
+        총 <strong>{totalRows}</strong>개 중 {firstRow}–{lastRow}
+      </div>
+
+      {onSearch && (
+        <div className={styles.searchContainer}>
+          <input
+            type="text"
+            placeholder="제목 검색..."
+            value={searchValue}
+            onChange={e => onSearch(e.target.value)}
+            className={styles.searchInput}
+          />
+        </div>
+      )}
+
+      <div className={styles.paginationControls}>
+        <button
+          className={styles.paginationButton}
+          onClick={() => onPageChange(page - 1)}
+          disabled={page === 0}
+        >
+          ← 이전
+        </button>
+        <span className={styles.pageIndicator}>
+          {page + 1} / {pageCount}
+        </span>
+        <button
+          className={styles.paginationButton}
+          onClick={() => onPageChange(page + 1)}
+          disabled={page >= totalPages - 1}
+        >
+          다음 →
+        </button>
+      </div>
+    </div>
+  );
+}
 
 export default function Table({
   columns,
@@ -76,7 +134,8 @@ export default function Table({
                 <div className={styles.cardMeta}>
                   {columns.slice(1).map(column => (
                     <span key={column.id} className={styles.metaItem}>
-                      {column.label}: {row[column.id]}
+                      <span className={styles.metaLabel}>{column.label}</span>
+                      {row[column.id]}
                     </span>
                   ))}
                 </div>
@@ -93,38 +152,15 @@ export default function Table({
         </div>
 
         {pagination && (
-          <div className={styles.pagination}>
-            <div className={styles.paginationInfo}>
-              {`${page * rowsPerPage + 1}-${Math.min((page + 1) * rowsPerPage, totalRows)} of ${totalRows}`}
-            </div>
-            {onSearch && (
-              <div className={styles.searchContainer}>
-                <input
-                  type="text"
-                  placeholder="제목 검색..."
-                  value={searchValue}
-                  onChange={e => onSearch(e.target.value)}
-                  className={styles.searchInput}
-                />
-              </div>
-            )}
-            <div className={styles.paginationControls}>
-              <button
-                className={styles.paginationButton}
-                onClick={() => handlePageChange(page - 1)}
-                disabled={page === 0}
-              >
-                Previous
-              </button>
-              <button
-                className={styles.paginationButton}
-                onClick={() => handlePageChange(page + 1)}
-                disabled={page >= totalPages - 1}
-              >
-                Next
-              </button>
-            </div>
-          </div>
+          <TablePagination
+            page={page}
+            rowsPerPage={rowsPerPage}
+            totalRows={totalRows}
+            totalPages={totalPages}
+            onPageChange={handlePageChange}
+            searchValue={searchValue}
+            onSearch={onSearch}
+          />
         )}
       </div>
     );
@@ -186,8 +222,11 @@ export default function Table({
                     }}
                   >
                     {column.id === 'CONTENT' ? (
+                      // XSS 방지를 위해 반드시 sanitizeHtml 을 거쳐서 그린다
                       <div
-                        dangerouslySetInnerHTML={{ __html: row[column.id] }}
+                        dangerouslySetInnerHTML={{
+                          __html: sanitizeHtml(row[column.id]),
+                        }}
                       />
                     ) : (
                       row[column.id]
@@ -210,38 +249,15 @@ export default function Table({
       </table>
 
       {pagination && (
-        <div className={styles.pagination}>
-          <div className={styles.paginationInfo}>
-            {`${page * rowsPerPage + 1}-${Math.min((page + 1) * rowsPerPage, totalRows)} of ${totalRows}`}
-          </div>
-          {onSearch && (
-            <div className={styles.searchContainer}>
-              <input
-                type="text"
-                placeholder="제목 검색..."
-                value={searchValue}
-                onChange={e => onSearch(e.target.value)}
-                className={styles.searchInput}
-              />
-            </div>
-          )}
-          <div className={styles.paginationControls}>
-            <button
-              className={styles.paginationButton}
-              onClick={() => handlePageChange(page - 1)}
-              disabled={page === 0}
-            >
-              Previous
-            </button>
-            <button
-              className={styles.paginationButton}
-              onClick={() => handlePageChange(page + 1)}
-              disabled={page >= totalPages - 1}
-            >
-              Next
-            </button>
-          </div>
-        </div>
+        <TablePagination
+          page={page}
+          rowsPerPage={rowsPerPage}
+          totalRows={totalRows}
+          totalPages={totalPages}
+          onPageChange={handlePageChange}
+          searchValue={searchValue}
+          onSearch={onSearch}
+        />
       )}
     </div>
   );

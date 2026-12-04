@@ -1,0 +1,76 @@
+/* 나의 여정 - 왼쪽 메뉴 (PC 에서만 보인다. 모바일은 상단 햄버거 메뉴 사용) */
+.menu {
+  position: sticky;
+  top: 96px; /* 상단 메뉴(68px) 아래에 붙어 있도록 */
+  width: 240px;
+  max-width: 100%;
+  margin-left: auto;
+  margin-right: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* 메뉴 위 작은 영문 제목 */
+.menuTitle {
+  margin: 0 0 8px 14px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--color-text-disabled);
+}
+
+/* 메뉴 한 칸 */
+.menuItem {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: none;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.menuItem:hover {
+  background-color: var(--color-surface-variant);
+}
+
+/* 지금 보고 있는 메뉴 */
+.active {
+  background-color: var(--color-surface);
+  border-color: var(--color-border);
+  box-shadow: var(--shadow-sm);
+}
+
+.active .label {
+  color: var(--brand);
+}
+
+.emoji {
+  font-size: 1.3rem;
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.label {
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--color-text-primary);
+}
+
+.desc {
+  font-size: 0.78rem;
+  font-weight: 300;
+  color: var(--color-text-secondary);
+}

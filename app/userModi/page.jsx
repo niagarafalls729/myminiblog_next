@@ -18,10 +18,13 @@ export default function UserModi() {
   const [newEmail, setNewEmail] = useState('');
   const [emailErr, setEmailErr] = useState(false);
   const [emailHelperText, setEmailHelperText] = useState('');
+  // 이메일 변경할 때 본인 확인용으로 입력받는 현재 비밀번호
+  const [emailCurrentPassword, setEmailCurrentPassword] = useState('');
 
   const [showCurrentPassword, setShowCurrentPassword] = useState(false);
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [showEmailPassword, setShowEmailPassword] = useState(false);
 
   useEffect(() => {
     // 사용자 상태 확인
@@ -32,11 +35,8 @@ export default function UserModi() {
         'warning'
       );
       router.push('/login');
-      return;
     }
-
-    // 새 이메일 필드는 빈 값으로 시작
-    setNewEmail('');
+    // ※ 새 이메일 입력칸은 useState('') 로 이미 빈 값에서 시작하므로 여기서 다시 비우지 않는다.
   }, [user, router]);
 
   const validateEmail = email => {
@@ -115,15 +115,21 @@ export default function UserModi() {
     if (emailErr) {
       return Swal.fire('올바른 이메일 주소를 입력해주세요.');
     }
+    if (!emailCurrentPassword) {
+      return Swal.fire('본인 확인을 위해 현재 비밀번호를 입력해주세요.');
+    }
 
     try {
+      // 서버에서 현재 비밀번호로 본인 확인을 한 뒤에 이메일을 바꾼다.
       const response = await savePost('updateEmail', {
         id: user.id,
+        currentPassword: emailCurrentPassword,
         newEmail,
       });
 
       if (response.code === '0000') {
         Swal.fire('성공!', '이메일이 변경되었습니다.', 'success');
+        setEmailCurrentPassword('');
         // Redux 상태 업데이트
         const updatedUser = { ...user, email: newEmail };
         dispatch(setUser(updatedUser));
@@ -264,6 +270,26 @@ export default function UserModi() {
                 {emailHelperText}
               </span>
             )}
+          </div>
+
+          {/* 본인 확인: 현재 비밀번호가 맞아야 이메일을 바꿀 수 있다. */}
+          <div className={styles.formGroup}>
+            <label>현재 비밀번호 (본인 확인)</label>
+            <div className={styles.passwordInput}>
+              <input
+                type={showEmailPassword ? 'text' : 'password'}
+                value={emailCurrentPassword}
+                onChange={e => setEmailCurrentPassword(e.target.value)}
+                placeholder="현재 비밀번호를 입력하세요"
+              />
+              <button
+                type="button"
+                className={styles.passwordToggle}
+                onClick={() => setShowEmailPassword(!showEmailPassword)}
+              >
+                {showEmailPassword ? '👁️' : '🙈'}
+              </button>
+            </div>
           </div>
 
           <button

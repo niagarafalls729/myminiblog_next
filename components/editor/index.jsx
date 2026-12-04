@@ -4,6 +4,18 @@ import { useState, useMemo, useRef, useEffect } from 'react';
 import dynamic from 'next/dynamic';
 import { forwardRef, useImperativeHandle } from 'react';
 import { saveBlob } from '../../api/baseGet';
+import useIsClient from '@/hooks/useIsClient';
+import Swal from 'sweetalert2';
+
+// 이미지 업로드 실패 안내
+// (서버는 jpg, jpeg, png, gif, webp 형식의 10MB 이하 이미지만 받는다. 백엔드 multer/index.js 참고)
+const showUploadFailMessage = () => {
+  Swal.fire(
+    '이미지 업로드 실패',
+    'jpg, png, gif, webp 형식의 10MB 이하 이미지만 올릴 수 있습니다.',
+    'error'
+  );
+};
 
 // react-quill-new를 동적으로 import
 const ReactQuill = dynamic(
@@ -17,11 +29,18 @@ const ReactQuill = dynamic(
 import 'react-quill-new/dist/quill.snow.css';
 
 const BasicEditor = forwardRef(({ style, value }, parent_ref) => {
-  const [mounted, setMounted] = useState(false);
-  const [editorReady, setEditorReady] = useState(false);
-  const [forceRender, setForceRender] = useState(0);
-  const [text, setText] = useState('');
+  // 브라우저에서 그리는 중인지 (서버 렌더링 때는 false → '에디터 로딩 중...' 표시)
+  const mounted = useIsClient();
+  const [text, setText] = useState(value || '');
   const quillRef = useRef(null);
+
+  // 부모가 넘겨준 value 가 바뀌면 에디터 내용도 그 값으로 바꾼다.
+  // (React 권장 방식: useEffect 대신, 그리는 중에 "이전 value" 와 비교해서 바로 반영)
+  const [prevValue, setPrevValue] = useState(value);
+  if (value !== prevValue) {
+    setPrevValue(value);
+    setText(value);
+  }
 
   const handleChange = value => {
     setText(value);
@@ -43,84 +62,70 @@ const BasicEditor = forwardRef(({ style, value }, parent_ref) => {
     ...style,
   };
 
+  // 이미지 붙여넣기 처리 - 브라우저에서 화면이 그려진 뒤 한 번 등록
   useEffect(() => {
-    if (value !== text) {
-      setText(value);
-    }
-  }, [value]);
-
-    useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  // 이미지 붙여넣기 처리 - 마운트 완료 후 실행
-  useEffect(() => {
-    console.log('useEffect 실행됨 - mounted:', mounted, 'quillRef.current:', !!quillRef.current);
-    
-    // 마운트가 완료된 후에만 실행
     if (!mounted) {
-      console.log('마운트가 아직 완료되지 않음');
       return;
     }
-    
-    // 에디터가 준비되면 붙여넣기 이벤트 리스너 등록
-    if (quillRef.current && mounted) {
-      const editor = quillRef.current.getEditor();
 
-      const handlePaste = async e => {
-        console.log('handlePaste 실행됨');
-        
-        e.preventDefault();
-        e.stopPropagation();
-        
-        const items = e.clipboardData.items;
-        let hasImage = false;
+    const handlePaste = async e => {
+      // 에디터는 동적으로 불러오므로, 붙여넣는 시점에 에디터를 꺼낸다.
+      const editor = quillRef.current?.getEditor();
+      if (!editor) {
+        return; // 에디터가 아직 준비되지 않음
+      }
 
-        for (let i = 0; i < items.length; i++) {
-          if (items[i].type.indexOf('image') !== -1) {
-            hasImage = true;
-            console.log('이미지 발견!');
+      // 에디터 안에서 붙여넣을 때만 처리한다.
+      // (예전에는 페이지 어디서 붙여넣든 가로채서, 제목 칸에 붙여넣은 글이 에디터로 들어갔다)
+      if (!editor.root.contains(e.target)) {
+        return;
+      }
 
-            const file = items[i].getAsFile();
-            console.log('붙여넣기된 이미지:', file);
+      e.preventDefault();
+      e.stopPropagation();
 
-            if (file) {
-              const formData = new FormData();
-              formData.append('img', file);
+      const items = e.clipboardData.items;
+      let hasImage = false;
 
-              try {
-                const result = await saveBlob('/img', formData);
-                console.log('붙여넣기 성공:', result.url);
-                const IMG_URL = result.url;
+      for (let i = 0; i < items.length; i++) {
+        if (items[i].type.indexOf('image') !== -1) {
+          hasImage = true;
 
-                const range = editor.getSelection();
-                editor.insertEmbed(range.index, 'image', IMG_URL);
-              } catch (error) {
-                console.log('붙여넣기 실패:', error);
-              }
+          const file = items[i].getAsFile();
+          if (file) {
+            const formData = new FormData();
+            formData.append('img', file);
+
+            try {
+              const result = await saveBlob('/img', formData);
+              const range = editor.getSelection();
+              editor.insertEmbed(range.index, 'image', result.url);
+            } catch (error) {
+              console.log('붙여넣기 실패:', error);
+              showUploadFailMessage();
             }
-            break;
           }
+          break;
         }
-        
-        // 이미지가 없으면 텍스트만 허용
-        if (!hasImage) {
-          const textData = e.clipboardData.getData('text/plain');
-          if (textData) {
-            const range = editor.getSelection();
-            editor.insertText(range.index, textData);
-          }
+      }
+
+      // 이미지가 없으면 텍스트만 허용
+      if (!hasImage) {
+        const textData = e.clipboardData.getData('text/plain');
+        if (textData) {
+          const range = editor.getSelection();
+          editor.insertText(range.index, textData);
         }
-      };
+      }
+    };
 
-      // document 레벨에서 이벤트 리스너 추가
-      document.addEventListener('paste', handlePaste, true);
+    // document 레벨에서 이벤트 리스너 추가 (Quill 기본 붙여넣기보다 먼저 받기 위해 capture 사용)
+    document.addEventListener('paste', handlePaste, true);
 
-      return () => {
-        document.removeEventListener('paste', handlePaste, true);
-      };
-    }
-  }, [mounted, quillRef.current]);
+    return () => {
+      document.removeEventListener('paste', handlePaste, true);
+    };
+  }, [mounted]);
 
   // 이미지 처리를 하는 핸들러
   const imageHandler = () => {
@@ -166,6 +171,7 @@ const BasicEditor = forwardRef(({ style, value }, parent_ref) => {
         }
       } catch (error) {
         console.log('실패했어요ㅠ');
+        showUploadFailMessage();
       }
     });
   };
@@ -219,6 +225,7 @@ const BasicEditor = forwardRef(({ style, value }, parent_ref) => {
                   quillRef.current.getEditor().insertEmbed(range.index, 'image', IMG_URL);
                 } catch (error) {
                   console.log('onPaste에서 업로드 실패:', error);
+                  showUploadFailMessage();
                 }
               }
               break;

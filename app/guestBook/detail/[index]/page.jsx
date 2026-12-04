@@ -7,52 +7,55 @@ import { axiosGet, savePost } from '@/api/baseGet';
 import { useRouter, usePathname, useParams } from 'next/navigation';
 import Swal from 'sweetalert2';
 
-export default function guestBookDetail() {
+// ※ React 컴포넌트 이름은 대문자로 시작해야 Hook 규칙 검사가 제대로 동작한다.
+export default function GuestBookDetail() {
   const [detailform, setDetailform] = useState(null);
   const [arrFrom, setArrFrom] = useState([]);
-  const [loading, setLoading] = useState(true);
   const params = useParams();
   const path = usePathname();
   const pathSplit = usePathname().split('/');
   const router = useRouter();
 
+  // 마지막으로 불러오기를 끝낸 글 번호
+  // → 지금 글 번호와 다르면 "로딩 중" (글 번호가 바뀌면 자동으로 다시 로딩 중이 된다)
+  const [loadedIndex, setLoadedIndex] = useState(null);
+  const loading = Boolean(params.index) && loadedIndex !== params.index;
+
   useEffect(() => {
     // params.index가 있을 때만 API 호출
     if (!params.index) {
-      console.log('params.index가 없습니다.');
-      setLoading(false);
       return;
     }
 
-    console.log('상세 페이지 데이터 로딩 시작 - index:', params.index);
-    setLoading(true);
+    // 화면을 벗어나거나 글 번호가 바뀐 뒤 도착한 응답은 무시한다.
+    let ignore = false;
 
     const fetchData = async () => {
       try {
-        console.log('API 호출 시작');
-        // 새로운 단일 게시글 조회 API 사용
+        // 게시글 상세 + 댓글 목록을 함께 조회
         const [detailRes, replyRes] = await Promise.all([
           axiosGet(`guestBook/detail/${params.index}`),
           axiosGet('guestBook/reply', { index: params.index }),
         ]);
-        
-        console.log('API 호출 완료:', {
-          detailRes,
-          replyRes
-        });
-        
+        if (ignore) return;
         setDetailform(detailRes);
         setArrFrom(replyRes || []);
       } catch (error) {
         console.error('데이터 로딩 실패:', error);
+        if (ignore) return;
         setDetailform(null);
         setArrFrom([]);
       } finally {
-        setLoading(false);
+        if (!ignore) {
+          setLoadedIndex(params.index);
+        }
       }
     };
 
     fetchData();
+    return () => {
+      ignore = true;
+    };
   }, [params.index]); // params.index가 변경될 때만 실행
 
   const detailModify = () => {
@@ -67,32 +70,55 @@ export default function guestBookDetail() {
       return;
     }
 
-    Swal.fire({
-      title: '비밀번호를 입력해주세요',
-      input: 'text',
+    // 비밀번호 확인은 서버에서 한다.
+    // (예전처럼 글 비밀번호를 화면으로 내려받아 브라우저에서 비교하지 않는다)
+    // - 회원 글   : 글쓴이 계정 비밀번호
+    // - 비회원 글 : 글 쓸 때 입력한 비밀번호
+    const isMemberPost = detailform.member_create === 'Y';
+    const deletePath = path.replace('detail', 'delete');
+
+    const result = await Swal.fire({
+      title: isMemberPost
+        ? '계정 비밀번호를 입력해주세요'
+        : '글 작성 시 입력한 비밀번호를 입력해주세요',
+      input: 'password',
+      inputPlaceholder: '비밀번호',
       icon: 'warning',
-      inputPlaceholder: detailform.password + '입력 당시 비밀번호를 입력해주세요',
       showCancelButton: true,
       confirmButtonText: 'Yes, delete it!',
       cancelButtonText: 'No, cancel!',
-      inputValidator: value => {
-        return new Promise(async resolve => {
-          if (value === detailform.password) {
-            resolve();
-            const replacePath = path.replace('detail', 'delete');
-            const createForm = {
-              index: params.index,
-            };
-            const rtn = await savePost(replacePath, createForm);
-
-            Swal.fire(rtn.message);
-            router.push('/' + pathSplit[1]);
-          } else {
-            return resolve('비밀번호가 틀렸습니다 :)');
+      showLoaderOnConfirm: true,
+      allowOutsideClick: () => !Swal.isLoading(),
+      // 확인 버튼을 누르면 서버에 삭제 요청을 보낸다.
+      // 실패하면 창을 닫지 않고 서버가 알려준 이유를 보여준다.
+      preConfirm: async password => {
+        if (!password) {
+          Swal.showValidationMessage('비밀번호를 입력해주세요.');
+          return false;
+        }
+        try {
+          const rtn = await savePost(deletePath, {
+            index: params.index,
+            password: password,
+          });
+          if (rtn.code !== '0000') {
+            Swal.showValidationMessage(rtn.message || '비밀번호가 틀렸습니다 :)');
+            return false;
           }
-        });
+          return rtn;
+        } catch (error) {
+          console.error('삭제 요청 실패:', error);
+          Swal.showValidationMessage('삭제 요청에 실패했습니다.');
+          return false;
+        }
       },
     });
+
+    // 삭제 성공
+    if (result.isConfirmed) {
+      Swal.fire(result.value.message);
+      router.push('/' + pathSplit[1]);
+    }
   };
 
   const replyCreate = async e => {
@@ -115,14 +141,7 @@ export default function guestBookDetail() {
   // 로딩 중일 때
   if (loading) {
     return (
-      <div style={{ 
-        display: 'flex', 
-        justifyContent: 'center', 
-        alignItems: 'center', 
-        height: '200px',
-        fontSize: '18px',
-        color: '#666'
-      }}>
+      <div className="page-loading">
         데이터 로딩 중...
       </div>
     );
@@ -131,14 +150,7 @@ export default function guestBookDetail() {
   // 데이터가 없을 때
   if (!detailform) {
     return (
-      <div style={{ 
-        display: 'flex', 
-        justifyContent: 'center', 
-        alignItems: 'center', 
-        height: '200px',
-        fontSize: '18px',
-        color: '#666'
-      }}>
+      <div className="page-loading">
         게시글을 찾을 수 없습니다.
       </div>
     );

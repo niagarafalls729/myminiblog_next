@@ -4,9 +4,47 @@ import { useState, useEffect } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import BaseTableList from '../../components/table/BaseTableList';
 import { axiosGet } from '../../api/baseGet';
-import styles from './guestBook.module.css';
+import PageHeader from '@/components/layout/PageHeader';
 import { IoAdd } from 'react-icons/io5';
 import Link from 'next/link';
+
+// ※ 화면 상태를 쓰지 않는 순수 함수라 컴포넌트 밖에 둔다.
+//   (컴포넌트 안에 두면 그릴 때마다 새로 만들어져 useEffect 의존성 문제가 생긴다)
+
+// 날짜 형식을 MM-DD HH:mm으로 변환하는 함수
+const formatDate = dateString => {
+  if (!dateString) return '날짜 없음';
+
+  try {
+    const date = new Date(dateString);
+    if (isNaN(date.getTime())) {
+      // 이미 한국 시간 형식인 경우 (예: "2025-08-16 21:56")
+      const match = dateString.match(
+        /(\d{4})-(\d{2})-(\d{2})\s+(\d{2}):(\d{2})/
+      );
+      if (match) {
+        const month = match[2];
+        const day = match[3];
+        const hour = match[4];
+        const minute = match[5];
+        return `${month}-${day} ${hour}:${minute}`;
+      }
+      return dateString;
+    }
+
+    // UTC 시간을 한국 시간으로 변환
+    const koreanTime = new Date(date.getTime() + 9 * 60 * 60 * 1000);
+    const month = String(koreanTime.getMonth() + 1).padStart(2, '0');
+    const day = String(koreanTime.getDate()).padStart(2, '0');
+    const hour = String(koreanTime.getHours()).padStart(2, '0');
+    const minute = String(koreanTime.getMinutes()).padStart(2, '0');
+
+    return `${month}-${day} ${hour}:${minute}`;
+  } catch (error) {
+    console.log('날짜 변환 오류:', error);
+    return dateString;
+  }
+};
 
 export default function GuestBook() {
   const searchParams = useSearchParams();
@@ -23,7 +61,10 @@ export default function GuestBook() {
     total: 0,
     totalPages: 0,
   });
-  const [loading, setLoading] = useState(false);
+
+  // 마지막으로 불러오기를 끝낸 페이지 번호 → 지금 페이지와 다르면 "로딩 중"
+  const [loadedPage, setLoadedPage] = useState(null);
+  const loading = loadedPage !== urlPage;
 
   // 모바일 체크
   useEffect(() => {
@@ -55,108 +96,56 @@ export default function GuestBook() {
     },
   ];
 
-  // 날짜 형식을 MM-DD HH:mm으로 변환하는 함수
-  const formatDate = dateString => {
-    if (!dateString) return '날짜 없음';
+  // 페이지가 바뀔 때마다 목록을 불러온다.
+  useEffect(() => {
+    // 화면을 벗어나거나 페이지가 바뀐 뒤 도착한 응답은 무시한다.
+    let ignore = false;
 
-    try {
-      const date = new Date(dateString);
-      if (isNaN(date.getTime())) {
-        // 이미 한국 시간 형식인 경우 (예: "2025-08-16 21:56")
-        const match = dateString.match(
-          /(\d{4})-(\d{2})-(\d{2})\s+(\d{2}):(\d{2})/
-        );
-        if (match) {
-          const month = match[2];
-          const day = match[3];
-          const hour = match[4];
-          const minute = match[5];
-          return `${month}-${day} ${hour}:${minute}`;
-        }
-        return dateString;
-      }
+    const fetchData = async () => {
+      try {
+        const response = await axiosGet('/guestBook', {
+          page: urlPage,
+          limit: 10,
+        });
+        if (ignore) return;
 
-      // UTC 시간을 한국 시간으로 변환
-      const koreanTime = new Date(date.getTime() + 9 * 60 * 60 * 1000);
-      const month = String(koreanTime.getMonth() + 1).padStart(2, '0');
-      const day = String(koreanTime.getDate()).padStart(2, '0');
-      const hour = String(koreanTime.getHours()).padStart(2, '0');
-      const minute = String(koreanTime.getMinutes()).padStart(2, '0');
-
-      return `${month}-${day} ${hour}:${minute}`;
-    } catch (error) {
-      console.log('날짜 변환 오류:', error);
-      return dateString;
-    }
-  };
-
-  const fetchData = async (page = 1, limit = 10) => {
-    console.log('fetchData 호출 - page:', page);
-    setLoading(true);
-    try {
-      const response = await axiosGet('/guestBook', { page, limit });
-      console.log('API 응답:', response);
-      console.log('API 응답 데이터 길이:', response.data.length);
-      console.log('API 응답 pagination:', response.pagination);
-
-      // 첫 번째 데이터의 구조 확인
-      if (response.data && response.data.length > 0) {
-        console.log('첫 번째 데이터 구조:', response.data[0]);
-        console.log('title 값:', response.data[0].title);
-        console.log('contents 값:', response.data[0].contents);
-        console.log('id 값:', response.data[0].id);
-        console.log('index 값:', response.data[0].index);
-        console.log(
-          'creation_timestamp 값:',
-          response.data[0].creation_timestamp
-        );
-      }
-
-      if (response.data && response.pagination) {
-        // 데이터 변환 - API 응답 구조에 맞게 수정
-        const transformedData = response.data.map(item => {
-          // 날짜 처리 개선 - YY-MM-DD HH:mm 형식으로 변환
-          const formattedDate = formatDate(item.creation_timestamp);
-
-          const transformedItem = {
+        if (response.data && response.pagination) {
+          // 데이터 변환 - API 응답 구조에 맞게 수정
+          const transformedData = response.data.map(item => ({
             GUESTBOOK_ID: item.index || '', // 디테일 페이지 이동을 위해 필요
             TITLE: item.title || '', // 제목
             CONTENT: item.contents || '', // contents를 내용으로
             AUTHOR: item.id || '',
-            CREATED_AT: formattedDate,
+            CREATED_AT: formatDate(item.creation_timestamp), // MM-DD HH:mm 형식
             COMMENT_COUNT: item.replyCount || 0, // 댓글 수를 별도 필드로 추가
-          };
+          }));
 
-          // PC에서만 제목에 댓글수 추가 (모바일은 원래대로 배지로 표시)
-          if (!isMobile && transformedItem.COMMENT_COUNT > 0) {
-            transformedItem.TITLE = `${transformedItem.TITLE} (${transformedItem.COMMENT_COUNT})`;
-          }
-
-          return transformedItem;
-        });
-
-        console.log('변환된 데이터:', transformedData);
-        console.log('변환된 데이터 길이:', transformedData.length);
-
-        setRows(transformedData);
-        setPagination(response.pagination);
-        console.log(
-          '상태 업데이트 완료 - rows:',
-          transformedData.length,
-          'pagination:',
-          response.pagination
-        );
+          setRows(transformedData);
+          setPagination(response.pagination);
+        }
+      } catch (error) {
+        console.error('데이터 가져오기 실패:', error);
+      } finally {
+        if (!ignore) {
+          setLoadedPage(urlPage);
+        }
       }
-    } catch (error) {
-      console.error('데이터 가져오기 실패:', error);
-    } finally {
-      setLoading(false);
-    }
-  };
+    };
 
-  useEffect(() => {
-    fetchData(urlPage);
+    fetchData();
+    return () => {
+      ignore = true;
+    };
   }, [urlPage]);
+
+  // 화면에 보여줄 목록
+  // PC에서만 제목 뒤에 댓글 수를 붙인다. (모바일은 배지로 표시)
+  // ※ 그릴 때 계산하므로 화면 크기가 바뀌어도 바로 반영된다.
+  const displayRows = rows.map(row =>
+    !isMobile && row.COMMENT_COUNT > 0
+      ? { ...row, TITLE: `${row.TITLE} (${row.COMMENT_COUNT})` }
+      : row
+  );
 
   const handlePageChange = newPage => {
     console.log('페이지 변경:', newPage);
@@ -173,18 +162,21 @@ export default function GuestBook() {
   };
 
   return (
-    <div className={styles.container}>
-      <div className={styles.header}>
-        <h1 className={styles.title}>방명록</h1>
-        <Link href="/guestBook/create" className={styles.createButton}>
+    <div className="page-shell">
+      <PageHeader
+        eyebrow="Guestbook"
+        title="방명록"
+        description="다녀가신 흔적을 남겨주세요. 비회원도 자유롭게 글을 쓸 수 있어요."
+      >
+        <Link href="/guestBook/create" className="btn-brand">
           <IoAdd />
           글쓰기
         </Link>
-      </div>
+      </PageHeader>
 
       <BaseTableList
         columns={columns}
-        rows={rows}
+        rows={displayRows}
         onRowClick={handleRowClick}
         useUrl="guestBook"
         pagination={pagination}

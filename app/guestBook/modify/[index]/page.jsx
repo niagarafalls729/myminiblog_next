@@ -37,6 +37,13 @@ export default function CreateAndModify() {
     e.index = params.index;
     const replacePath = path.replace('modify', 'create');
     const rtn = await savePost(replacePath, e);
+
+    // 비밀번호가 틀리면 서버가 code '0001' 을 돌려준다. → 수정 화면에 그대로 머문다.
+    if (rtn.code !== '0000') {
+      Swal.fire(rtn.message || '수정에 실패했습니다.');
+      return;
+    }
+
     Swal.fire(rtn.message);
     // 페이지를 이동합니다.
     //   {
@@ -58,7 +65,7 @@ export default function CreateAndModify() {
           <BaseCreate originForm={originForm} save={modifyApi}></BaseCreate>
         </>
       ) : (
-        <p>데이터 로딩 중...</p>
+        <p className="page-loading">데이터 로딩 중...</p>
       )}
     </>
   );

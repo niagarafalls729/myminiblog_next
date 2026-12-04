@@ -4,7 +4,44 @@ import { useState, useEffect } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import BaseTableList from '../../components/table/BaseTableList';
 import { axiosGet } from '../../api/baseGet';
-import styles from './dcbest.module.css';
+import PageHeader from '@/components/layout/PageHeader';
+
+// ※ 화면 상태를 쓰지 않는 순수 함수라 컴포넌트 밖에 둔다.
+//   (컴포넌트 안에 두면 그릴 때마다 새로 만들어져 useEffect 의존성 문제가 생긴다)
+
+// 날짜 형식을 MM-DD HH:mm으로 변환하는 함수
+const formatDate = dateString => {
+  if (!dateString) return '날짜 없음';
+
+  try {
+    const date = new Date(dateString);
+    if (isNaN(date.getTime())) {
+      // 이미 한국 시간 형식인 경우 (예: "2025-08-16 21:56")
+      const match = dateString.match(
+        /(\d{4})-(\d{2})-(\d{2})\s+(\d{2}):(\d{2})/
+      );
+      if (match) {
+        const month = match[2];
+        const day = match[3];
+        const hour = match[4];
+        const minute = match[5];
+        return `${month}-${day} ${hour}:${minute}`;
+      }
+      return dateString;
+    }
+
+    // 브라우저 로컬 시간 기준으로 표시
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    const hour = String(date.getHours()).padStart(2, '0');
+    const minute = String(date.getMinutes()).padStart(2, '0');
+
+    return `${month}-${day} ${hour}:${minute}`;
+  } catch (error) {
+    console.log('날짜 변환 오류:', error);
+    return dateString;
+  }
+};
 
 export default function DCBest() {
   const searchParams = useSearchParams();
@@ -22,8 +59,13 @@ export default function DCBest() {
     total: 0,
     totalPages: 0,
   });
-  const [loading, setLoading] = useState(false);
   const [searchTerm, setSearchTerm] = useState(urlSearch);
+
+  // 지금 화면에 필요한 목록의 "요청 키" (페이지·검색어가 바뀌면 키도 바뀐다)
+  const requestKey = `${urlPage}|${urlSearch}`;
+  // 마지막으로 불러오기를 끝낸 요청 키 → 지금 키와 다르면 "로딩 중"
+  const [loadedKey, setLoadedKey] = useState(null);
+  const loading = loadedKey !== requestKey;
  
 // 모바일 체크
   useEffect(() => {
@@ -41,117 +83,74 @@ export default function DCBest() {
     return () => window.removeEventListener('resize', checkMobile);
   }, []);
 
+  // 칸 너비 합계가 100% 가 되도록 맞춘다. (넘으면 작성일 칸이 잘려 보인다)
   const columns = [
-    { id: 'TITLE', label: '제목', width: '70%', padding: '20px' },
+    { id: 'TITLE', label: '제목', width: '63%', padding: '20px' },
     {
       id: 'AUTHOR',
       label: '작성자',
       align: 'center',
-      width: '15%',
+      width: '13%',
       padding: '16px 8px',
     },
     {
       id: 'VIEW_COUNT',
       label: '조회수',
       align: 'center',
-      width: '8%',
+      width: '9%',
       padding: '16px 8px',
     },
     {
       id: 'POST_DATE',
       label: '작성일',
       align: 'center',
-      width: '12%',
+      width: '15%',
       padding: '16px 8px',
     },
   ];
 
-  // 날짜 형식을 MM-DD HH:mm으로 변환하는 함수
-  const formatDate = dateString => {
-    if (!dateString) return '날짜 없음';
+  // 페이지·검색어가 바뀔 때마다 목록을 불러온다.
+  useEffect(() => {
+    // 화면을 벗어나거나 페이지가 바뀐 뒤 도착한 응답은 무시한다.
+    let ignore = false;
 
-    try {
-      const date = new Date(dateString);
-      if (isNaN(date.getTime())) {
-        // 이미 한국 시간 형식인 경우 (예: "2025-08-16 21:56")
-        const match = dateString.match(
-          /(\d{4})-(\d{2})-(\d{2})\s+(\d{2}):(\d{2})/
-        );
-        if (match) {
-          const month = match[2];
-          const day = match[3];
-          const hour = match[4];
-          const minute = match[5];
-          return `${month}-${day} ${hour}:${minute}`;
-        }
-        return dateString;
-      }
+    const fetchData = async () => {
+      try {
+        const response = await axiosGet('/dcbest', {
+          page: urlPage,
+          limit: 10,
+          search: urlSearch,
+        });
+        if (ignore) return;
 
-      // 브라우저 로컬 시간 기준으로 표시
-      const month = String(date.getMonth() + 1).padStart(2, '0');
-      const day = String(date.getDate()).padStart(2, '0');
-      const hour = String(date.getHours()).padStart(2, '0');
-      const minute = String(date.getMinutes()).padStart(2, '0');
-
-      return `${month}-${day} ${hour}:${minute}`;
-    } catch (error) {
-      console.log('날짜 변환 오류:', error);
-      return dateString;
-    }
-  };
-
-  const fetchData = async (page = 1, limit = 10, search = '') => {
-    console.log('fetchData 호출 - page:', page, 'search:', search);
-    setLoading(true);
-    try {
-      const response = await axiosGet('/dcbest', { page, limit, search });
-      console.log('API 응답:', response);
-      console.log('API 응답 데이터 길이:', response.data.length);
-      console.log('API 응답 pagination:', response.pagination);
-
-      // 첫 번째 데이터의 구조 확인
-      if (response.data && response.data.length > 0) {
-        console.log('첫 번째 데이터 구조:', response.data[0]);
-      }
-
-      if (response.data && response.pagination) {
-        // 데이터 변환 - API 응답 구조에 맞게 수정
-        const transformedData = response.data.map(item => {
-          // 날짜 처리 개선 - YY-MM-DD HH:mm 형식으로 변환
-          const formattedDate = formatDate(item.POST_DATE);
-
-          return {
+        if (response.data && response.pagination) {
+          // 데이터 변환 - API 응답 구조에 맞게 수정
+          const transformedData = response.data.map(item => ({
             POST_ID: item.POST_ID || '', // 디테일 페이지 이동을 위해 필요
             TITLE: item.TITLE || '', // 제목
             CONTENT: item.CONTENT || '', // 내용
             AUTHOR: item.AUTHOR || '',
             VIEW_COUNT: item.VIEW_COUNT || 0,
-            POST_DATE: formattedDate,
+            POST_DATE: formatDate(item.POST_DATE), // MM-DD HH:mm 형식
             POST_URL: item.POST_URL || '',
-          };
-        });
+          }));
 
-        console.log('변환된 데이터:', transformedData);
-        console.log('변환된 데이터 길이:', transformedData.length);
-
-        setRows(transformedData);
-        setPagination(response.pagination);
-        console.log(
-          '상태 업데이트 완료 - rows:',
-          transformedData.length,
-          'pagination:',
-          response.pagination
-        );
+          setRows(transformedData);
+          setPagination(response.pagination);
+        }
+      } catch (error) {
+        console.error('데이터 가져오기 실패:', error);
+      } finally {
+        if (!ignore) {
+          setLoadedKey(`${urlPage}|${urlSearch}`);
+        }
       }
-    } catch (error) {
-      console.error('데이터 가져오기 실패:', error);
-    } finally {
-      setLoading(false);
-    }
-  };
+    };
 
-  useEffect(() => {
-    fetchData(urlPage, 10, urlSearch);
+    fetchData();
+    return () => {
+      ignore = true;
+    };
   }, [urlPage, urlSearch]);
 
   const handlePageChange = newPage => {
@@ -185,13 +184,14 @@ export default function DCBest() {
   };
 
   return (
-    <div className={styles.container}>
-      <div className={styles.header}>
-        <h1 className={styles.title}>실베</h1>
-        <div className={styles.subtitle}>디시인사이드 실시간베스트 게시글</div>
-      </div>
+    <div className="page-shell">
+      <PageHeader
+        eyebrow="Trending"
+        title="실베"
+        description="디시인사이드 실시간 베스트 게시글을 서버에서 주기적으로 모아 보여줍니다."
+      />
 
-      <div className={styles.tableWrapper}>
+      <div>
         <BaseTableList
           columns={columns}
           rows={rows}

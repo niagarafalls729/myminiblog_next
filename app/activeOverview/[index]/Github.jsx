@@ -1,14 +1,18 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import GitHubCalendar from 'react-github-calendar';
+import useIsClient from '@/hooks/useIsClient';
+// react-github-calendar v5 부터는 default export 가 없어져서 이름으로 가져온다.
+import { GitHubCalendar } from 'react-github-calendar';
 import axios from 'axios';
 import dayjs from 'dayjs';
 import styles from './Github.module.css';
+import PageHeader from '@/components/layout/PageHeader';
 
 export default function Github() {
   const [combinedCommits, setCombinedCommits] = useState([]);
-  const [isMounted, setIsMounted] = useState(false);
+  // 브라우저에서 그리는 중인지 (서버 렌더링 때는 false)
+  const isMounted = useIsClient();
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
@@ -17,89 +21,20 @@ export default function Github() {
   const [displayedCommits, setDisplayedCommits] = useState([]);
   const commitsPerPage = 10; // 한 번에 보여줄 커밋 개수
 
-  useEffect(() => {
-    setIsMounted(true);
-  }, []);
-
+  // GitHub 사용자명은 공개 정보라 브라우저에서 써도 된다. (잔디 캘린더용)
   const owner = process.env.NEXT_PUBLIC_GITHUB || 'niagarafalls729';
-  const token = process.env.NEXT_PUBLIC_GITHUB_TOKEN;
-
-  const fetchAllCommits = async repo => {
-    let page = 1;
-    const perPage = 100;
-    let allCommits = [];
-
-    try {
-      while (true) {
-        const url = `https://api.github.com/repos/${owner}/${repo}/commits?per_page=${perPage}&page=${page}`;
-        
-        const config = token ? {
-          headers: {
-            Authorization: `token ${token}`,
-            'Accept': 'application/vnd.github.v3+json',
-            'User-Agent': 'niagarafalls729-blog'
-          },
-        } : {
-          headers: {
-            'Accept': 'application/vnd.github.v3+json',
-            'User-Agent': 'niagarafalls729-blog'
-          }
-        };
-
-        const response = await axios.get(url, config);
-        
-        if (response.data.length === 0) {
-          break;
-        }
-
-        const commitsWithRepo = response.data.map(commit => ({
-          ...commit,
-          repo: repo
-        }));
-
-        allCommits = [...allCommits, ...commitsWithRepo];
-        page++;
-      }
-    } catch (error) {
-      console.error(`Error fetching commits for ${repo}:`, error);
-      throw error;
-    }
-
-    return allCommits;
-  };
 
   useEffect(() => {
-    const reactRepo = 'myminiblog_next';
-    const reactNode = 'node_api_blog';
-
+    // 커밋 목록은 우리 서버의 API(/api/github-commits)에서 받아온다.
+    // ※ GitHub 토큰은 서버에만 있고 브라우저로는 내려오지 않는다. (app/api/github-commits/route.js 참고)
+    //   응답 형식: { commits: [{ sha, repo, message, date }] }  (이미 최신순으로 정렬됨)
     const fetchCommits = async () => {
       try {
         setLoading(true);
         setError(null);
-        
-        let reactCommits = [];
-        let nodeCommits = [];
-        
-        try {
-          reactCommits = await fetchAllCommits(reactRepo);
-        } catch (error) {
-          console.error(`${reactRepo} 저장소 오류:`, error);
-          setError(`${reactRepo} 저장소 오류: ${error.message}`);
-          return;
-        }
-        
-        try {
-          nodeCommits = await fetchAllCommits(reactNode);
-        } catch (error) {
-          console.error(`${reactNode} 저장소 오류:`, error);
-          setError(`${reactNode} 저장소 오류: ${error.message}`);
-          return;
-        }
 
-        const allCommits = [...reactCommits, ...nodeCommits];
-        const sortedCommits = allCommits.sort((a, b) => 
-          new Date(b.commit.author.date) - new Date(a.commit.author.date)
-        );
+        const response = await axios.get('/api/github-commits');
+        const sortedCommits = response.data.commits || [];
 
         setCombinedCommits(sortedCommits);
         setDisplayedCommits(sortedCommits.slice(0, commitsPerPage));
@@ -107,7 +42,9 @@ export default function Github() {
         setCurrentPage(1);
       } catch (error) {
         console.error('Error fetching commits:', error);
-        setError('커밋 데이터를 가져오는 중 오류가 발생했습니다.');
+        // 서버가 알려준 실패 이유가 있으면 그대로 보여준다.
+        const serverMessage = error.response?.data?.error;
+        setError(serverMessage || '커밋 데이터를 가져오는 중 오류가 발생했습니다.');
       } finally {
         setLoading(false);
       }
@@ -116,7 +53,7 @@ export default function Github() {
     if (isMounted) {
       fetchCommits();
     }
-  }, [isMounted, owner, token]);
+  }, [isMounted]);
 
   const loadMore = () => {
     if (loadingMore || !hasMore) return;
@@ -163,10 +100,11 @@ export default function Github() {
 
   return (
     <div className={styles.container}>
-      <div className={styles.header}>
-        <h1 className={styles.title}>GitHub 활동</h1>
-        <p className={styles.subtitle}>나의 개발 활동 히스토리를 확인해보세요</p>
-      </div>
+      <PageHeader
+        eyebrow="GitHub Activity"
+        title="블로그 변경 이력"
+        description="이 블로그의 프론트엔드·백엔드 저장소 커밋으로 보는 개발 히스토리입니다."
+      />
 
       <div className={styles.calendarSection}>
         <h2 className={styles.sectionTitle}>📅 커밋 캘린더</h2>
@@ -198,13 +136,13 @@ export default function Github() {
                   </td>
                   <td className={`${styles.td} ${styles.tdMessage}`}>
                     <div className={styles.commitMessage}>
-                      <span className={styles.messageText}>{commit.commit.message}</span>
+                      <span className={styles.messageText}>{commit.message}</span>
                       <span className={styles.commitHash}>{commit.sha.substring(0, 7)}</span>
                     </div>
                   </td>
                   <td className={`${styles.td} ${styles.tdDate}`}>
                     <span className={styles.dateText}>
-                      {dayjs(commit.commit.author.date).format('YYYY-MM-DD HH:mm')}
+                      {dayjs(commit.date).format('YYYY-MM-DD HH:mm')}
                     </span>
                   </td>
                 </tr>

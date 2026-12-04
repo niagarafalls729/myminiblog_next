@@ -1,0 +1,54 @@
+/* 404 화면 */
+.wrap {
+  min-height: 60vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+/* 큰 404 숫자 (브랜드 그라데이션 글자) */
+.code {
+  margin: 0;
+  font-size: 7rem;
+  font-weight: 700;
+  line-height: 1;
+  background: var(--gradient-brand);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.title {
+  margin: 16px 0 0;
+  font-size: 2rem;
+  color: var(--color-text-primary);
+}
+
+.dot {
+  color: hotpink;
+}
+
+.desc {
+  margin: 16px 0 32px;
+  line-height: 1.7;
+  color: var(--color-text-secondary);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+@media (max-width: 768px) {
+  .code {
+    font-size: 5rem;
+  }
+
+  .title {
+    font-size: 1.5rem;
+  }
+}

@@ -11,33 +11,26 @@
   padding: 20px;
 }
 
+/* 표 감싸는 틀 - 폭은 페이지의 .page-shell 이 정한다 */
 .tableWrapper {
   position: relative;
   width: 100%;
-  max-width: 60%;
-  margin: 0 auto;
-  padding: 0 20px;
 }
 
-/* 모바일에서는 꽉차게 */
-@media (max-width: 768px) {
-  .tableWrapper {
-    max-width: 100%;
-    margin: 0;
-    padding: 0;
-  }
-}
-
+/* 불러오는 중 표시 (표 가운데 알약 모양) */
 .loading {
   position: absolute;
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  background-color: rgba(0, 0, 0, 0.7);
-  color: white;
-  padding: 10px 20px;
-  border-radius: 4px;
-  z-index: 1000;
+  background: var(--gradient-brand);
+  color: var(--color-on-brand);
+  padding: 10px 22px;
+  border-radius: var(--radius-pill);
+  font-size: 0.9rem;
+  font-weight: 700;
+  box-shadow: var(--shadow-md);
+  z-index: 10;
 }
 
 .createButton {
@@ -76,8 +69,4 @@
 [data-theme='dark'] .createButton:hover {
   background-color: #1976d2;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
-}
-
-[data-theme='dark'] .loading {
-  background-color: rgba(0, 0, 0, 0.8);
 }

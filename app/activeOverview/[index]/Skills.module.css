@@ -1,0 +1,121 @@
+/* 기술 스택 화면 */
+.wrap {
+  width: 100%;
+  max-width: 900px;
+  padding: 0 20px;
+}
+
+/* 맨 위 숫자 요약 카드 4개 */
+.summary {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin-bottom: 40px;
+}
+
+.summaryCard {
+  padding: 22px 18px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+  text-align: center;
+}
+
+.summaryValue {
+  font-size: 2rem;
+  font-weight: 700;
+  background: var(--gradient-brand);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.summaryLabel {
+  margin-top: 6px;
+  font-size: 0.85rem;
+  color: var(--color-text-secondary);
+}
+
+/* 분류 (Frontend, Backend ...) */
+.group {
+  margin-bottom: 36px;
+}
+
+.groupTitle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 16px;
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--color-text-primary);
+}
+
+/* 기술 카드 격자 */
+.skillGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 12px;
+}
+
+.skillCard {
+  padding: 18px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  transition:
+    border-color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.skillCard:hover {
+  border-color: var(--brand);
+  transform: translateY(-2px);
+}
+
+.skillName {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--color-text-primary);
+}
+
+/* 사용한 프로젝트 작은 알약들 */
+.usedIn {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.usedChip {
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--brand-soft);
+  color: var(--brand);
+  font-size: 0.78rem;
+  font-weight: 500;
+}
+
+@media (max-width: 768px) {
+  .wrap {
+    padding: 0 8px;
+  }
+
+  .summary {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .summaryValue {
+    font-size: 1.6rem;
+  }
+}
+
+/* 한글 단어 중간에서 줄바꿈되지 않도록 한다.
+   (globals.css 의 div { word-break: break-all } 이 div 마다 걸려 있어서 안쪽 div 까지 지정)
+   너무 긴 영어 단어·주소만 필요할 때 끊는다. */
+.wrap,
+.wrap div {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}

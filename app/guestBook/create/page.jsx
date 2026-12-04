@@ -1,19 +1,16 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import useIsClient from '@/hooks/useIsClient';
 import BaseCreate from '@/components/create/BaseCreate';
 import { savePost } from '@/api/baseGet';
 import { usePathname, useParams } from 'next/navigation';
 import { useRouter } from 'next/navigation';
 import Swal from 'sweetalert2';
 export default function CreateAndModify() {
-  const [dataLoaded, setDataLoaded] = useState(false); // 데이터를 불러왔는지 여부를 추적
+  // 브라우저에서 그리는 중인지 (서버 렌더링 때는 false)
+  const dataLoaded = useIsClient();
   const path = usePathname();
   const router = useRouter();
-  useEffect(() => {
-    setDataLoaded(true);
-  }, []);
-
   const createApi = async e => {
     const rtn = await savePost(path + '/init', e);
     Swal.fire(rtn.message);
@@ -34,7 +31,7 @@ export default function CreateAndModify() {
           <BaseCreate save={createApi}></BaseCreate>
         </>
       ) : (
-        <p>데이터 로딩 중...</p>
+        <p className="page-loading">데이터 로딩 중...</p>
       )}
     </>
   );

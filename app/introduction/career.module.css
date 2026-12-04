@@ -1,9 +1,301 @@
-.companyHR{
-    height: 3px;
-    background: hotpink;
-    margin-top: 20px;
-    margin-bottom: 20px;
+/* ───────────────────────────────────────────────
+ * 경력사항 - 세로 타임라인
+ *   왼쪽 세로선(핑크 → 보라) 위에 회사 ● / 프로젝트 ○ 점을 찍는다.
+ * ─────────────────────────────────────────────── */
+
+/* 타임라인 전체 (왼쪽에 세로선 자리를 비워 둔다) */
+.timeline {
+  position: relative;
+  padding-left: 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 56px;
 }
-.rightHR{
-    background: red;
+
+/* 왼쪽 세로선 */
+.timeline::before {
+  content: '';
+  position: absolute;
+  top: 8px;
+  bottom: 0;
+  left: 9px;
+  width: 2px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, hotpink 0%, #8b5cf6 70%, transparent 100%);
+}
+
+/* 회사 하나 */
+.company {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* ───────── 회사 이름 영역 ───────── */
+.companyHead {
+  position: relative;
+}
+
+/* 회사 위치 ● (세로선 위) */
+.companyDot {
+  position: absolute;
+  top: 4px;
+  left: -40px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: hotpink;
+  box-shadow:
+    0 0 0 5px var(--color-background),
+    0 0 0 7px rgba(255, 105, 180, 0.35);
+}
+
+.companyPeriod {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--brand);
+}
+
+.companyName {
+  margin: 6px 0 0;
+  font-size: clamp(2.2rem, 5vw, 3.2rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--color-text-primary);
+}
+
+/* "프로젝트 N개" 작은 배지 */
+.projectCount {
+  display: inline-block;
+  margin: 12px 0 0;
+  padding: 4px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--brand-soft);
+  color: var(--brand);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+/* ───────── 프로젝트 카드 ───────── */
+.projects {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.projectCard {
+  position: relative;
+  padding: 32px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease,
+    border-color 0.25s ease;
+}
+
+/* 카드 위쪽 강조 띠 (기존 디자인의 핑크·빨강 선을 그라데이션으로) */
+.projectCard::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: 28px;
+  right: 28px;
+  height: 3px;
+  border-radius: 0 0 3px 3px;
+  background: linear-gradient(90deg, hotpink, red);
+}
+
+.projectCard:hover {
+  transform: translateY(-4px);
+  border-color: rgba(236, 72, 153, 0.45);
+  box-shadow: var(--shadow-lg);
+}
+
+/* 프로젝트 위치 ○ (세로선 위) */
+.projectDot {
+  position: absolute;
+  top: 38px;
+  left: -36px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid #8b5cf6;
+  background: var(--color-background);
+}
+
+/* 제목 줄: 왼쪽 이름·기간 / 오른쪽 대표 성과 */
+.projectTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 24px;
+}
+
+.projectName {
+  margin: 0;
+  font-size: clamp(1.7rem, 3.4vw, 2.3rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--color-text-primary);
+}
+
+.projectPeriod {
+  margin: 6px 0 0;
+  font-size: 0.95rem;
+  color: var(--color-text-secondary);
+}
+
+.projectLink {
+  display: inline-block;
+  margin-top: 10px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--brand);
+  text-decoration: none;
+}
+
+.projectLink:hover {
+  text-decoration: underline;
+}
+
+/* 대표 성과 상자 */
+.highlight {
+  flex-shrink: 0;
+  max-width: 240px;
+  padding: 16px 18px;
+  border-radius: var(--radius-md);
+  background: var(--brand-soft);
+  text-align: right;
+}
+
+.highlightValue {
+  font-size: 2.2rem;
+  font-weight: 700;
+  line-height: 1.05;
+  background: var(--gradient-brand);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.highlightLabel {
+  margin-top: 6px;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: var(--color-text-secondary);
+}
+
+/* 개요 / 성과 제목 */
+.sectionTitle {
+  margin: 28px 0 10px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: var(--brand);
+}
+
+/* 개요·성과 목록 (• 점 표시) */
+.list {
+  margin: 0;
+  padding-left: 1.2em;
+  list-style: disc;
+  font-size: 1.02rem;
+  line-height: 1.75;
+  color: var(--color-text-primary);
+}
+
+.list > li + li {
+  margin-top: 4px;
+}
+
+.list > li::marker {
+  color: hotpink;
+}
+
+/* 성과 아래 세부 내용 (- 표시) */
+.detailList {
+  margin: 4px 0 6px;
+  padding-left: 1.2em;
+  list-style: '- ';
+  font-size: 0.95rem;
+  color: var(--color-text-secondary);
+}
+
+/* 기술 스택 알약 (카드 맨 아래) */
+.stackList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px dashed var(--color-border);
+}
+
+.stackChip {
+  padding: 5px 13px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-variant);
+  color: var(--color-text-primary);
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+/* ───────── 모바일 ───────── */
+@media (max-width: 768px) {
+  .timeline {
+    padding-left: 26px;
+    gap: 40px;
+  }
+
+  .timeline::before {
+    left: 6px;
+  }
+
+  .companyDot {
+    left: -26px;
+    width: 14px;
+    height: 14px;
+  }
+
+  .projectDot {
+    left: -24px;
+    top: 30px;
+    width: 10px;
+    height: 10px;
+  }
+
+  .projectCard {
+    padding: 22px 18px;
+  }
+
+  /* 대표 성과는 이름 아래로 */
+  .projectTop {
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .highlight {
+    max-width: none;
+    width: 100%;
+    text-align: left;
+  }
+
+  .highlightValue {
+    font-size: 1.8rem;
+  }
+}
+
+/* 한글 단어 중간에서 줄바꿈되지 않도록 한다.
+   (globals.css 의 div { word-break: break-all } 이 div 마다 걸려 있어서 안쪽 div 까지 지정)
+   너무 긴 영어 단어·주소만 필요할 때 끊는다. */
+.timeline,
+.timeline div {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
 }

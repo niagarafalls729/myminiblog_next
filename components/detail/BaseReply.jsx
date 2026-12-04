@@ -27,26 +27,46 @@ const BaseReply = ({ arrFrom, onReplyC, useUrl, index }) => {
   };
 
   return (
-    <div className={styles.replyContainer}>
+    <section className={styles.replyContainer}>
       <div className={styles.replyBox}>
-        <button className={styles.replyHeader} onClick={handleClick}>
-          댓글 {arrFrom.length}
-          <span className={styles.icon}>{openReply ? '▲' : '▼'}</span>
+        {/* 댓글 제목 (누르면 목록 접기/펼치기) */}
+        <button
+          className={styles.replyHeader}
+          onClick={handleClick}
+          aria-expanded={openReply}
+        >
+          <span>
+            댓글 <span className={styles.replyCount}>{arrFrom.length}</span>
+          </span>
+          <span className={styles.icon}>{openReply ? '접기 ▲' : '펼치기 ▼'}</span>
         </button>
 
         {openReply && (
           <ul className={styles.replyList}>
+            {arrFrom.length === 0 && (
+              <li className={styles.replyEmpty}>
+                아직 댓글이 없습니다. 첫 댓글을 남겨주세요!
+              </li>
+            )}
             {arrFrom.map((e, index) => (
               <li key={index} className={styles.replyItem}>
-                <div className={styles.replyContent}>{e.contents}</div>
-                <div className={styles.replyMeta}>
-                  {e.id} / {e.creation_timestamp}
+                {/* 작성자 이름 첫 글자로 만든 동그란 프로필 */}
+                <div className={styles.avatar} aria-hidden="true">
+                  {String(e.id || '?').charAt(0)}
+                </div>
+                <div className={styles.replyBody}>
+                  <div className={styles.replyMeta}>
+                    <strong className={styles.replyAuthor}>{e.id}</strong>
+                    <span>{e.creation_timestamp}</span>
+                  </div>
+                  <div className={styles.replyContent}>{e.contents}</div>
                 </div>
               </li>
             ))}
           </ul>
         )}
 
+        {/* 댓글 입력 */}
         <div className={styles.inputSection}>
           <textarea
             ref={isContents}
@@ -54,18 +74,17 @@ const BaseReply = ({ arrFrom, onReplyC, useUrl, index }) => {
             rows={4}
             placeholder="비회원도 입력 가능! 단 댓글 삭제 및 수정 불가능합니다."
           />
-          <button className={styles.submitButton} onClick={save_reply}>
-            저장
-          </button>
-        </div>
-
-        <div className={styles.listButton}>
-          <Link href={`/${useUrl}`} className={styles.linkButton}>
-            목록으로!
-          </Link>
+          <div className={styles.inputActions}>
+            <Link href={`/${useUrl}`} className="btn-ghost">
+              ← 목록으로
+            </Link>
+            <button className="btn-brand" onClick={save_reply}>
+              댓글 저장
+            </button>
+          </div>
         </div>
       </div>
-    </div>
+    </section>
   );
 };
 

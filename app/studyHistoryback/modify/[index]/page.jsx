@@ -12,10 +12,16 @@ export default function CreateAndModify() {
   const params = useParams();
   const path = usePathname();
   const router = useRouter();
+
+  // 게시판 이름 (주소 첫 부분, 예: studyHistoryback) 과 글 번호
+  const boardName = path.split('/')[1];
+  const postIndex = params.index;
+
+  // 수정할 원래 글을 불러온다.
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const detailRes = await axiosGet(path.split('/')[1], params);
+        const detailRes = await axiosGet(boardName, { index: postIndex });
         setOriginForm(detailRes[0]);
         setDataLoaded(true);
       } catch (error) {
@@ -24,7 +30,7 @@ export default function CreateAndModify() {
     };
 
     fetchData();
-  }, []);
+  }, [boardName, postIndex]);
 
   const modifyApi = async e => {
     e.index = params.index;
@@ -50,7 +56,7 @@ export default function CreateAndModify() {
           <BaseCreate originForm={originForm} save={modifyApi}></BaseCreate>
         </>
       ) : (
-        <p>데이터 로딩 중...</p>
+        <p className="page-loading">데이터 로딩 중...</p>
       )}
     </>
   );

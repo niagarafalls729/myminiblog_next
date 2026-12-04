@@ -1,6 +1,7 @@
 'use client';
 // Quill 에디터 가져오기
-import ReactQuill from 'react-quill';
+// (예전 react-quill 은 React 19 를 지원하지 않아 react-quill-new 로 교체)
+import ReactQuill from 'react-quill-new';
 // axios
 import axios from 'axios';
 import { useMemo, useRef, useState } from 'react';

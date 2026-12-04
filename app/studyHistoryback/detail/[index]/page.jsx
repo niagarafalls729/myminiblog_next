@@ -7,7 +7,8 @@ import { axiosGet, savePost } from '@/api/baseGet';
 import { useRouter, usePathname, useParams } from 'next/navigation';
 import Swal from 'sweetalert2';
 
-export default function studyHistoryDetail() {
+// ※ React 컴포넌트 이름은 대문자로 시작해야 Hook 규칙 검사가 제대로 동작한다.
+export default function StudyHistoryDetail() {
   const [detailform, setDetailform] = useState([]);
   const [arrFrom, setArrFrom] = useState([]);
   const [dataLoaded, setDataLoaded] = useState(false); // 데이터를 불러왔는지 여부를 추적
@@ -16,15 +17,18 @@ export default function studyHistoryDetail() {
   const pathSplit = usePathname().split('/');
   const router = useRouter();
 
+  // 게시판 이름 (주소 첫 부분, 예: studyHistoryback) 과 글 번호
+  const boardName = path.split('/')[1];
+  const postIndex = params.index;
+
+  // 게시판 이름이나 글 번호가 바뀌면 상세 + 댓글을 다시 불러온다.
   useEffect(() => {
-    console.log('Before fetching data');
     const fetchData = async () => {
       try {
         const [detailRes, replyRes] = await Promise.all([
-          axiosGet(path.split('/')[1], params),
-          axiosGet(path.split('/')[1] + '/reply', params),
+          axiosGet(boardName, { index: postIndex }),
+          axiosGet(boardName + '/reply', { index: postIndex }),
         ]);
-        console.log('Data fetched successfully', detailRes[0]);
         setDetailform(detailRes[0]);
         setArrFrom(replyRes);
         setDataLoaded(true);
@@ -33,9 +37,8 @@ export default function studyHistoryDetail() {
       }
     };
 
-    console.log('After fetching data');
     fetchData();
-  }, []);
+  }, [boardName, postIndex]);
 
   const detailModify = () => {
     console.log('pathSplit', pathSplit[0], pathSplit[1], pathSplit[2]);
@@ -103,7 +106,7 @@ export default function studyHistoryDetail() {
           />
         </>
       ) : (
-        <p>데이터 로딩 중...</p>
+        <p className="page-loading">데이터 로딩 중...</p>
       )}
     </>
   );

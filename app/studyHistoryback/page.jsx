@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import BaseTableList from '../../components/table/BaseTableList';
 import { axiosGet } from '../../api/baseGet';
+import PageHeader from '@/components/layout/PageHeader';
 
 export default function StudyHistoryBack() {
   const searchParams = useSearchParams();
@@ -19,7 +20,10 @@ export default function StudyHistoryBack() {
     total: 0,
     totalPages: 0
   });
-  const [loading, setLoading] = useState(false);
+
+  // 마지막으로 불러오기를 끝낸 페이지 번호 → 지금 페이지와 다르면 "로딩 중"
+  const [loadedPage, setLoadedPage] = useState(null);
+  const loading = loadedPage !== urlPage;
 
   const columns = [
     { id: 'STUDY_HISTORY_ID', label: '번호', align: 'center' },
@@ -29,65 +33,47 @@ export default function StudyHistoryBack() {
     { id: 'CREATED_AT', label: '작성일' }
   ];
 
-  const fetchData = async (page = 1, limit = 10) => {
-    console.log('fetchData 호출 - page:', page);
-    setLoading(true);
-    try {
-      const response = await axiosGet('/studyHistoryback', { page, limit });
-      console.log('API 응답:', response);
-      console.log('API 응답 데이터 길이:', response.data.length);
-      console.log('API 응답 pagination:', response.pagination);
-      
-      // 첫 번째 데이터의 구조 확인
-      if (response.data && response.data.length > 0) {
-        console.log('첫 번째 데이터 구조:', response.data[0]);
-        console.log('CREATED_AT 원본 값:', response.data[0].CREATED_AT);
-        console.log('CREATED_AT 타입:', typeof response.data[0].CREATED_AT);
-      }
+  // URL 파라미터(페이지)가 변경될 때마다 데이터 가져오기
+  useEffect(() => {
+    // 화면을 벗어나거나 페이지가 바뀐 뒤 도착한 응답은 무시한다.
+    let ignore = false;
 
-      if (response.data && response.pagination) {
-        // 데이터 변환 - API 응답 구조에 맞게 수정
-        const transformedData = response.data.map(item => {
-          // 날짜 처리 개선
-          let formattedDate = '날짜 없음';
-          if (item.creation_timestamp) {
-            try {
-              // 이미 한국 시간으로 변환된 문자열이므로 직접 사용
-              formattedDate = item.creation_timestamp;
-            } catch (error) {
-              console.log('날짜 변환 오류:', error);
-              formattedDate = item.creation_timestamp || '날짜 없음';
-            }
-          }
-          
-          return {
+    const fetchData = async () => {
+      try {
+        const response = await axiosGet('/studyHistoryback', {
+          page: urlPage,
+          limit: 10,
+        });
+        if (ignore) return;
+
+        if (response.data && response.pagination) {
+          // 데이터 변환 - API 응답 구조에 맞게 수정
+          const transformedData = response.data.map(item => ({
             STUDY_HISTORY_ID: item.index || '',
             TITLE: item.title || '',
             CONTENT: item.contents || '',
             AUTHOR: item.id || '',
-            CREATED_AT: formattedDate,
-            COMMENT_COUNT: item.replyCount || 0 // 댓글 수를 별도 필드로 추가
-          };
-        });
+            // 서버에서 이미 한국 시간 문자열로 내려오므로 그대로 사용
+            CREATED_AT: item.creation_timestamp || '날짜 없음',
+            COMMENT_COUNT: item.replyCount || 0, // 댓글 수를 별도 필드로 추가
+          }));
 
-        console.log('변환된 데이터:', transformedData);
-        console.log('변환된 데이터 길이:', transformedData.length);
-
-        setRows(transformedData);
-        setPagination(response.pagination);
-        console.log('상태 업데이트 완료 - rows:', transformedData.length, 'pagination:', response.pagination);
+          setRows(transformedData);
+          setPagination(response.pagination);
+        }
+      } catch (error) {
+        console.error('데이터 가져오기 실패:', error);
+      } finally {
+        if (!ignore) {
+          setLoadedPage(urlPage);
+        }
       }
-    } catch (error) {
-      console.error('데이터 가져오기 실패:', error);
-    } finally {
-      setLoading(false);
-    }
-  };
+    };
 
-  // URL 파라미터가 변경될 때마다 데이터 가져오기
-  useEffect(() => {
-    console.log('URL 페이지 변경 감지:', urlPage);
-    fetchData(urlPage, 10);
+    fetchData();
+    return () => {
+      ignore = true;
+    };
   }, [urlPage]);
 
   const handlePageChange = (newPage) => {
@@ -109,8 +95,12 @@ export default function StudyHistoryBack() {
   };
 
   return (
-    <div>
-      <h1>학습 기록</h1>
+    <div className="page-shell">
+      <PageHeader
+        eyebrow="Study log"
+        title="학습 기록"
+        description="공부하면서 정리한 내용을 모아 둔 곳입니다."
+      />
       <BaseTableList
         columns={columns}
         rows={rows}

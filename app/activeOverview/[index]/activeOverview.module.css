@@ -2,20 +2,23 @@
 @media (min-width: 1080px) {
   .wrap {
     display: flex;
-    padding-top: 50px;
-    padding-bottom: 50px;
+    padding-top: 48px;
+    padding-bottom: 80px;
   }
+  /* 왼쪽 메뉴 : 가운데 본문 : 오른쪽 여백 비율
+     (오른쪽은 빈 여백이라 작게 두고 본문을 넓게 쓴다) */
   .left {
     flex: 3;
   }
   .center {
-    flex: 8;
+    flex: 9;
   }
   .right {
-    flex: 3;
+    flex: 1;
   }
   .project_wrap {
-    width: 80%;
+    width: 100%;
+    max-width: 920px;
   }
 }
 @media (max-width: 1080px) {
@@ -65,4 +68,54 @@
   display: flex;
   margin: auto;
   justify-content: center;
+}
+
+/* ───────── 경력 페이지 맨 아래 연락처 카드 ───────── */
+.contact_card {
+  margin-top: 56px;
+  padding: 40px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-border);
+  background:
+    radial-gradient(circle at top right, var(--brand-soft), transparent 60%),
+    var(--color-surface);
+  box-shadow: var(--shadow-md);
+}
+
+.contact_eyebrow {
+  margin: 0 0 10px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--brand);
+}
+
+.contact_title {
+  margin: 0;
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--color-text-primary);
+}
+
+.contact_desc {
+  margin: 10px 0 24px;
+  color: var(--color-text-secondary);
+}
+
+.contact_links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+@media (max-width: 768px) {
+  .contact_card {
+    margin-top: 40px;
+    padding: 24px 20px;
+  }
+
+  .contact_title {
+    font-size: 1.25rem;
+  }
 }

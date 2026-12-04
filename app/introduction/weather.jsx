@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { getPost } from '@/api/baseGet';
 import dayjs from 'dayjs';
 import { setWeather } from '@/redux/features/weatherSlice';
@@ -8,67 +8,55 @@ import { useAppDispatch, useAppSelector } from '@/redux/hooks';
 
 export default function Weather() {
   const dispatch = useAppDispatch();
-  const [isWeather, setIsWeather] = useState('');
-  const [isCity, setIsCity] = useState('');
 
+  // 날씨는 Redux(브라우저 localStorage 에 저장됨)에 보관한 값을 그대로 화면에 쓴다.
+  // (예전에는 같은 값을 화면용 state 에 한 번 더 복사했는데, 두 값이 어긋날 수 있어서 Redux 하나로 통일)
   const reduxCity = useAppSelector(state => state.weather.city);
   const reduxWeather = useAppSelector(state => state.weather.weather);
   const reduxDate = useAppSelector(state => state.weather.date);
   const formattedDate = dayjs().format('M월 D일');
+
+  // 이 화면에서 날씨 API 를 이미 불렀는지 (응답이 이상해도 무한 재호출하지 않도록 한 번만 부른다)
+  const hasRequestedRef = useRef(false);
+
   useEffect(() => {
-    console.log(
-      'Weather useEffect - reduxDate:',
-      reduxDate,
-      'formattedDate:',
-      formattedDate
-    );
-    const missingCity = !reduxCity || reduxCity === '';
+    const missingCity = !reduxCity;
     const missingWeather =
       !reduxWeather ||
-      (typeof reduxWeather === 'string' && reduxWeather === '') ||
       (typeof reduxWeather === 'object' && !reduxWeather.description);
+    const isStale = reduxDate !== formattedDate || missingCity || missingWeather;
 
-    if (reduxDate !== formattedDate || missingCity || missingWeather) {
-      console.log('getWeather');
-      getWeather();
-    } else {
-      console.log('noGetWeather, Reuse existing values');
-      setIsWeather(reduxWeather || '');
-      setIsCity(reduxCity || '');
+    // 오늘 날씨가 이미 저장되어 있거나, 이미 요청했으면 다시 부르지 않는다.
+    if (!isStale || hasRequestedRef.current) {
+      return;
     }
-  }, [reduxDate, reduxCity, reduxWeather, formattedDate]);
+    hasRequestedRef.current = true;
 
-  // 스토어 값이 나중에 리하이드레이션되거나 갱신될 때도 로컬 상태 동기화
-  useEffect(() => {
-    setIsWeather(reduxWeather || '');
-    setIsCity(reduxCity || '');
-  }, [reduxWeather, reduxCity]);
-  const getWeather = async () => {
-    try {
-      const token = { key: process.env.NEXT_PUBLIC_WEATHER };
-      const res = await getPost('weather', token);
-      setIsWeather(res.weather[0]);
-      setIsCity(res.city);
-      dispatch(
-        setWeather({
-          city: res.city,
-          weather: res.weather[0],
-          date: formattedDate,
-        })
-      );
-    } catch (error) {
-      console.error('getWeather error:', error);
-    }
-  };
+    const loadWeather = async () => {
+      try {
+        // ※ 날씨 API 키는 백엔드에서만 사용한다. (예전처럼 NEXT_PUBLIC_WEATHER 로 브라우저에 키를 두지 않음)
+        const res = await getPost('weather', {});
+        dispatch(
+          setWeather({
+            city: res.city,
+            weather: res.weather[0],
+            date: formattedDate,
+          })
+        );
+      } catch (error) {
+        console.error('getWeather error:', error);
+      }
+    };
+    loadWeather();
+  }, [dispatch, reduxDate, reduxCity, reduxWeather, formattedDate]);
+
   return (
     <>
-      <>
-        지금 방문하신 {isCity}
-        <br />
-        {formattedDate} 날씨는 {isWeather?.description} !
-        <br />
-        좋은 하루 되세요!
-      </>
+      지금 방문하신 {reduxCity || ''}
+      <br />
+      {formattedDate} 날씨는 {reduxWeather?.description} !
+      <br />
+      좋은 하루 되세요!
     </>
   );
 }

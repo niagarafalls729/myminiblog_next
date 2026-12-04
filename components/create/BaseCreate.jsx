@@ -1,10 +1,12 @@
 'use client';
-import { useState, useRef, useMemo, useEffect } from 'react';
+import { useState, useRef } from 'react';
+import useIsClient from '@/hooks/useIsClient';
 
 import { axiosGet } from '@/api/baseGet';
 import Button from '@/components/ui/Button';
 import styles from './create.module.css';
 import Input from '@/components/ui/Input';
+import PageHeader from '@/components/layout/PageHeader';
 import BasicEditor from '@/components/editor/index';
 import { useAppSelector } from '@/redux/hooks';
 import { useRouter, useParams, usePathname } from 'next/navigation';
@@ -29,11 +31,19 @@ const stylesCSS = {
   },
 };
 
+// captcha 용 4자리 숫자 (1000 ~ 9999)
+const generateRandomNumber = () =>
+  Math.floor(Math.random() * (9999 - 1000 + 1)) + 1000;
+
 export default function BaseCreate(props) {
   const { originForm, save } = props;
   const path = usePathname().split('/');
 
-  const [mounted, setMounted] = useState(false);
+  // 글쓰기 화면인지 확인 (주소: /guestBook/create → 글쓰기,  /guestBook/modify/번호 → 수정)
+  const isCreateMode = path[2] == 'create';
+
+  // 브라우저에서 그리는 중인지 (서버 렌더링 때는 false → 'loading....' 표시)
+  const mounted = useIsClient();
   const userStatus = useAppSelector(state => state.user.status);
   const userId = useAppSelector(state => state.user.id);
   const isTitle = useRef(null);
@@ -43,24 +53,16 @@ export default function BaseCreate(props) {
 
   const [titlelErr, settitlelErr] = useState(false);
   const [helperText, setHelperText] = useState('');
-  const [captcha, setCaptcha] = useState('');
+  // captcha 숫자: 처음 한 번 만들고, 새로고침 버튼을 누르면 다시 만든다.
+  // (captcha 는 브라우저에서만 그리므로 서버와 숫자가 달라도 문제없다)
+  const [captcha, setCaptcha] = useState(generateRandomNumber);
 
-  const [form, setForm] = useState();
-  const generateRandomNumber = () =>
-    Math.floor(Math.random() * (9999 - 1000 + 1)) + 1000;
+  // 수정 화면에서 부모가 넘겨준 원래 글 (글쓰기 화면이면 없음)
+  // ※ 예전에는 state 로 한 번 더 복사했는데, props 를 그대로 쓰면 되므로 복사하지 않는다.
+  const form = originForm;
 
-  useEffect(() => {
-    setMounted(true);
-    setCaptcha(generateRandomNumber);
-  }, []);
-
-  // originForm이 변경될 때마다 form 상태 업데이트
-  useEffect(() => {
-    if (originForm) {
-      console.log('BaseCreate originForm 업데이트:', originForm);
-      setForm(originForm);
-    }
-  }, [originForm]);
+  // 수정하는 글이 회원 글인지 (회원 글은 글쓴이 계정 비밀번호로 확인한다)
+  const isMemberPost = form?.member_create === 'Y';
 
   const errCHK = () => {
     const titleValue = isTitle.current.value;
@@ -74,29 +76,29 @@ export default function BaseCreate(props) {
   };
   const handleClickShowPassword = () => setCaptcha(generateRandomNumber);
 
-  const fn_save = async () => {
-    // 로그인 회원은 입력안함으로 패스
-    // 쿼리파라미터 값으로 2는 필요
-    // 마지막은 값 대칭
-    // 수정
-    if (
-      !userStatus &&
-      path[2] != 'create' &&
-      form.password != isPw.current.value
-    ) {
-      return Swal.fire('비밀번호가 틀립니다!');
+  // 비밀번호 입력칸 안내 문구
+  const getPasswordPlaceholder = () => {
+    if (isCreateMode) {
+      return '비밀번호 입력';
     }
-    // 로그인 회원은 패스
-    // 쿼리파라미터 값으로 1은 필요
-    // 마지막은 값 대칭
-    // 글쓰기
-    if (
-      !userStatus &&
-      path[2] == 'create' &&
-      captcha != isCaptcha.current.value
-    ) {
+    if (isMemberPost) {
+      return '계정 비밀번호 입력';
+    }
+    return '글 작성 시 입력한 비밀번호 입력';
+  };
+
+  const fn_save = async () => {
+    // 글쓰기: 비회원은 captcha 를 확인한다. (로그인 회원은 통과)
+    if (!userStatus && isCreateMode && captcha != isCaptcha.current.value) {
       return Swal.fire('Captcha가 틀립니다!');
     }
+
+    // 수정: 비밀번호가 맞는지는 서버에서 확인한다. (화면으로는 글 비밀번호가 내려오지 않음)
+    //       여기서는 입력했는지만 확인한다.
+    if (!isCreateMode && !isPw.current.value) {
+      return Swal.fire('비밀번호를 입력해주세요!');
+    }
+
     const createForm = {
       title: isTitle.current.value,
       contents: isContents.current.getContents
@@ -106,39 +108,52 @@ export default function BaseCreate(props) {
       member_create: userStatus ? 'Y' : 'N',
       password: isPw.current.value,
     };
-    console.log('cc', createForm);
+    // ※ 비밀번호가 브라우저 콘솔에 찍히지 않도록 createForm 을 로그로 남기지 않는다.
     save(createForm);
   };
 
   return !mounted ? (
     'loading....'
   ) : (
-    <div className={styles['create_wrap']}>
-      <div>
-        <Input
-          placeholder="제목"
-          helperText={helperText}
-          fullWidth
-          error={titlelErr}
-          onBlur={errCHK}
-          onChange={errCHK}
-          ref={isTitle}
-          defaultValue={form?.title || ''}
-          autoFocus={form?.title && true}
-        />
-      </div>
-      <div className="!w-full mb-8 inline-block">
-        <BasicEditor
-          value={form?.contents || ''}
-          ref={isContents}
-          style={{ height: '300px', marginBottom: '20px' }}
-        />
-      </div>
-      <div className="mb-8">
+    <div className={`page-shell page-shell--narrow ${styles.create_wrap}`}>
+      <PageHeader
+        eyebrow={isCreateMode ? 'Write' : 'Edit'}
+        title={isCreateMode ? '새 글 쓰기' : '글 수정하기'}
+        description={
+          isCreateMode
+            ? '편하게 한마디 남겨주세요. 이미지는 붙여넣기(Ctrl+V)로도 올릴 수 있어요.'
+            : '내용을 고친 뒤 비밀번호를 입력하고 저장해주세요.'
+        }
+      />
+
+      {/* 입력 칸 전체를 감싸는 카드 */}
+      <div className={styles.formCard}>
+        {/* 제목 */}
+        <div>
+          <Input
+            placeholder="제목"
+            helperText={helperText}
+            fullWidth
+            error={titlelErr}
+            onBlur={errCHK}
+            onChange={errCHK}
+            ref={isTitle}
+            defaultValue={form?.title || ''}
+            autoFocus={form?.title && true}
+          />
+        </div>
+
+        {/* 본문 에디터 */}
+        <div className={styles.editorWrap}>
+          {/* 에디터 높이는 create.module.css 의 .editorWrap 에서 정한다 */}
+          <BasicEditor value={form?.contents || ''} ref={isContents} />
+        </div>
+
+        {/* captcha (비회원 글쓰기일 때만) */}
         <div
           className={styles.captchaSection}
           style={{
-            display: userStatus || path[2] != 'create' ? 'none' : 'flex',
+            display: userStatus || !isCreateMode ? 'none' : 'flex',
           }}
         >
           <div className={styles.captchaContainer}>
@@ -148,6 +163,7 @@ export default function BaseCreate(props) {
                 className={styles.refreshButton}
                 onClick={handleClickShowPassword}
                 type="button"
+                aria-label="captcha 숫자 새로 받기"
               >
                 <FontAwesomeIcon icon={faRefresh} />
               </button>
@@ -162,22 +178,29 @@ export default function BaseCreate(props) {
             />
           </div>
         </div>
+
+        {/* 비밀번호 입력
+            - 글쓰기 : 비회원만 입력 (나중에 수정/삭제할 때 쓰는 비밀번호)
+            - 수정   : 모두 입력 (회원 글은 계정 비밀번호, 비회원 글은 글 쓸 때 입력한 비밀번호)
+                       → 맞는지는 서버에서 확인한다. */}
         <div
           className={styles.passwordSection}
-          style={{ display: userStatus ? 'none' : 'flex' }}
+          style={{ display: isCreateMode && userStatus ? 'none' : 'flex' }}
         >
           <div className={styles.passwordInput}>
             <Input
-              type="number"
-              placeholder="비밀번호 입력"
+              type={isCreateMode ? 'number' : 'password'}
+              placeholder={getPasswordPlaceholder()}
               fullWidth
               ref={isPw}
             />
           </div>
         </div>
-        <div style={{ marginTop: '24px' }}>
-          <Button fullWidth variant="primary" onClick={fn_save}>
-            저장
+
+        {/* 저장 */}
+        <div className={styles.saveRow}>
+          <Button fullWidth variant="primary" size="large" onClick={fn_save}>
+            저장하기
           </Button>
         </div>
       </div>

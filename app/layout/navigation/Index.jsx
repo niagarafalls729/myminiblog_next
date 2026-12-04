@@ -57,34 +57,66 @@ const Pc = () => {
   const userStatus = useAppSelector(state => state.user.status);
   const userId = useAppSelector(state => state.user.id);
   const darkV = useAppSelector(state => state.darkAndLight.value);
+  const pathname = usePathname();
+
+  // 지금 보고 있는 메뉴에 'active' 클래스를 붙인다. (밑줄 + 강조색 표시)
+  // - 홈('/')은 주소가 정확히 같을 때만
+  // - 나머지는 주소가 그 경로로 시작하면 (예: /guestBook/detail/1 → 방명록)
+  const getMenuClass = menuPath => {
+    const isActive =
+      menuPath === '/' ? pathname === '/' : pathname.startsWith(menuPath);
+    return isActive ? 'active' : '';
+  };
+
   return (
     <>
       <div className="underLine">
         <nav className="navbar">
           <div className="container">
-            <div className="logo"></div>
+            {/* 왼쪽 로고 (홈 화면 "김지수입니다." 의 핑크 점을 그대로 사용) */}
+            <div className="logo">
+              <Link href="/" className="logo-link">
+                Jisu<span className="logo-dot">.</span>dev
+              </Link>
+            </div>
             <div className={`nav-elements main`}>
               <ul>
                 <li>
-                  <Link href="/">블로그 주인</Link>
+                  <Link href="/" className={getMenuClass('/')}>
+                    블로그 주인
+                  </Link>
                 </li>
                 <li>
-                  <Link href="/activeOverview/Project">나의 여정</Link>
+                  <Link
+                    href="/activeOverview/Project"
+                    className={getMenuClass('/activeOverview')}
+                  >
+                    나의 여정
+                  </Link>
                 </li>
                 <li>
-                  <SmartLink href="/guestBook" as="/guestBook">
+                  <SmartLink
+                    href="/guestBook"
+                    as="/guestBook"
+                    className={getMenuClass('/guestBook')}
+                  >
                     방명록
                   </SmartLink>
                 </li>
                 <li>
-                  <Link href="/dcbest">
+                  <Link href="/dcbest" className={getMenuClass('/dcbest')}>
                     실베
                   </Link>
                 </li>
                 {userStatus ? (
                   <>
                     <li>
-                      <Link href="/userModi">{userId} 비밀번호 변경</Link>
+                      <Link
+                        href="/userModi"
+                        className={getMenuClass('/userModi')}
+                      >
+                        {userId} 비밀번호 변경
+                      </Link>
                     </li>
                     <li>
                       <Link
@@ -102,9 +134,15 @@ const Pc = () => {
                     </li>
                   </>
                 ) : (
-                  <Link href="/login" as="/login">
-                    로그인/회원가입
-                  </Link>
+                  <li>
+                    <Link
+                      href="/login"
+                      as="/login"
+                      className={getMenuClass('/login')}
+                    >
+                      로그인/회원가입
+                    </Link>
+                  </li>
                 )}
               </ul>
             </div>
@@ -240,6 +278,20 @@ const Mo = props => {
                     className="nav-subitem"
                   >
                     참여프로젝트
+                  </Link>
+                  <Link
+                    href="/activeOverview/Skills"
+                    onClick={handleShowNavbar}
+                    className="nav-subitem"
+                  >
+                    기술 스택
+                  </Link>
+                  <Link
+                    href="/activeOverview/Architecture"
+                    onClick={handleShowNavbar}
+                    className="nav-subitem"
+                  >
+                    블로그 구조
                   </Link>
                   <Link
                     href="/activeOverview/Github"

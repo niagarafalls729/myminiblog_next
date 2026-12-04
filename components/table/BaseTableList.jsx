@@ -1,5 +1,6 @@
 'use client';
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
+import useIsClient from '@/hooks/useIsClient';
 import Table from '@/components/ui/Table';
 import styles from './baseTableList.module.css';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -28,7 +29,8 @@ export default function BaseTableList(props) {
   } = props;
 
   const [rowsPerPage, setRowsPerPage] = useState(10);
-  const [mounted, setMounted] = useState(false);
+  // 브라우저에서 그리는 중인지 (서버 렌더링 때는 false)
+  const mounted = useIsClient();
 
   // 부모 컴포넌트의 페이지 상태와 동기화 (0부터 시작하는 인덱스로 변환)
   const currentPage = (pagination?.page || 1) - 1;
@@ -46,10 +48,6 @@ export default function BaseTableList(props) {
     hoverEffect,
     striped
   });
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   const handleChangePage = (newPage) => {
     console.log('BaseTableList handleChangePage 호출 - newPage:', newPage);

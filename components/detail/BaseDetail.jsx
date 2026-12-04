@@ -3,7 +3,13 @@ import { useState } from 'react';
 import styles from './detail.module.css';
 import { useAppSelector } from '@/redux/hooks';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faEdit, faTrash } from '@fortawesome/free-solid-svg-icons';
+import {
+  faEdit,
+  faTrash,
+  faUser,
+  faClock,
+} from '@fortawesome/free-solid-svg-icons';
+import sanitizeHtml from '@/utils/sanitizeHtml';
 
 export default function BaseDetail(props) {
   const { detailform, onModi, onDele } = props;
@@ -67,55 +73,63 @@ export default function BaseDetail(props) {
   }
 
   return (
-    <div className="p-1" style={{ zIndex: 10, position: 'sticky' }}>
-      <div className={styles.container}>
-        {/* 제목 영역 */}
-        <div className={styles.header}>
-          <div className={styles.title}>제목 : {form.title || ''}</div>
+    <div className={`page-shell page-shell--narrow ${styles.detailShell}`}>
+      <article className={styles.container}>
+        {/* 제목 + 수정/삭제 버튼 */}
+        <header className={styles.header}>
+          <h1 className={styles.title}>{form.title || ''}</h1>
           {showButton && (
             <div className={styles.actions}>
               <button
                 className={styles.actionButton}
                 onClick={onModi}
                 title={getModifyTooltip()}
+                aria-label="수정"
               >
                 <FontAwesomeIcon icon={faEdit} />
               </button>
               <button
-                className={styles.actionButton}
+                className={`${styles.actionButton} ${styles.deleteButton}`}
                 onClick={onDele}
                 title={getDeleteTooltip()}
+                aria-label="삭제"
               >
                 <FontAwesomeIcon icon={faTrash} />
               </button>
             </div>
           )}
-        </div>
+        </header>
 
         {/* 작성자 & 작성일 */}
         <div className={styles.meta}>
-          <div>작성자 : {form.id || ''}</div>
-          <div>작성일 : {form.creation_timestamp || ''}</div>
-          {/* 디버깅용 정보 (개발 중에만 표시) */}
-          {process.env.NODE_ENV === 'development' && (
-            <div style={{ fontSize: '12px', color: '#666', marginTop: '5px' }}>
-              로그인상태: {isLoggedIn ? '로그인됨' : '로그아웃'} | 
-              권한: {isAuthor ? '작성자' : '일반사용자'} | 
-              게스트글: {isGuestPost ? '예' : '아니오'} |
-              비회원사용자: {isGuestUser ? '예' : '아니오'} |
-              버튼표시: {showButton ? '예' : '아니오'}
-            </div>
-          )}
+          <span className={styles.metaItem}>
+            <FontAwesomeIcon icon={faUser} />
+            {form.id || ''}
+          </span>
+          <span className={styles.metaItem}>
+            <FontAwesomeIcon icon={faClock} />
+            {form.creation_timestamp || ''}
+          </span>
         </div>
 
-        <hr />
-        <hr />
+        {/* 디버깅용 정보 (개발 중에만 표시) */}
+        {process.env.NODE_ENV === 'development' && (
+          <div className={styles.debugInfo}>
+            로그인상태: {isLoggedIn ? '로그인됨' : '로그아웃'} | 권한:{' '}
+            {isAuthor ? '작성자' : '일반사용자'} | 게스트글:{' '}
+            {isGuestPost ? '예' : '아니오'} | 비회원사용자:{' '}
+            {isGuestUser ? '예' : '아니오'} | 버튼표시:{' '}
+            {showButton ? '예' : '아니오'}
+          </div>
+        )}
 
-        {/* 본문 내용 */}
+        {/* 본문 내용 (XSS 방지를 위해 반드시 sanitizeHtml 을 거쳐서 그린다) */}
         <div className={styles.content}>
-          <div dangerouslySetInnerHTML={{ __html: form.contents || '' }} />
+          <div
+            dangerouslySetInnerHTML={{ __html: sanitizeHtml(form.contents) }}
+          />
         </div>
-      </div>
+      </article>
     </div>
   );
 }

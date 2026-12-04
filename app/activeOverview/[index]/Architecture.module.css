@@ -1,0 +1,189 @@
+/* 블로그 구조 화면 */
+.wrap {
+  width: 100%;
+  max-width: 900px;
+  padding: 0 20px;
+}
+
+.section {
+  margin-bottom: 44px;
+}
+
+.sectionTitle {
+  margin: 0 0 16px;
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--color-text-primary);
+}
+
+/* ───────── 요청 흐름 (카드 → 화살표 → 카드) ───────── */
+.flow {
+  display: flex;
+  align-items: stretch;
+}
+
+.flowItem {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.flowCard {
+  flex: 1;
+  height: 100%;
+  padding: 20px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+  text-align: center;
+}
+
+.flowEmoji {
+  font-size: 1.8rem;
+}
+
+.flowTitle {
+  margin-top: 8px;
+  font-weight: 700;
+  color: var(--color-text-primary);
+}
+
+.flowDesc {
+  margin-top: 6px;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: var(--color-text-secondary);
+}
+
+.arrow {
+  padding: 0 8px;
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--brand);
+}
+
+.note {
+  margin: 16px 0 0;
+  padding: 14px 18px;
+  border-radius: var(--radius-md);
+  background: var(--brand-soft);
+  font-size: 0.92rem;
+  line-height: 1.6;
+  color: var(--color-text-primary);
+}
+
+/* ───────── 사용 기술 (2열 카드) ───────── */
+.stackColumns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.stackCard {
+  padding: 24px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.stackTitle {
+  margin: 0 0 14px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--brand);
+}
+
+.stackList {
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.stackList li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.stackList strong {
+  color: var(--color-text-primary);
+}
+
+.stackList span {
+  font-size: 0.85rem;
+  font-weight: 300;
+  color: var(--color-text-secondary);
+}
+
+/* ───────── 개선 기록 (체크 표시 목록) ───────── */
+.improveList {
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.improveList li {
+  position: relative;
+  padding: 12px 16px 12px 44px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  line-height: 1.5;
+}
+
+.improveList li::before {
+  content: '✓';
+  position: absolute;
+  left: 16px;
+  top: 12px;
+  font-weight: 700;
+  color: var(--brand);
+}
+
+@media (max-width: 768px) {
+  .wrap {
+    padding: 0 8px;
+  }
+
+  /* 모바일: 흐름을 위 → 아래로 */
+  .flow {
+    flex-direction: column;
+  }
+
+  .flowItem {
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .flowCard {
+    width: 100%;
+  }
+
+  .arrow {
+    padding: 6px 0;
+    transform: rotate(90deg);
+  }
+
+  .stackColumns {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* 한글 단어 중간에서 줄바꿈되지 않도록 한다.
+   (globals.css 의 div { word-break: break-all } 이 div 마다 걸려 있어서 안쪽 div 까지 지정)
+   너무 긴 영어 단어·주소만 필요할 때 끊는다. */
+.wrap,
+.wrap div {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}

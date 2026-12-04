@@ -1,10 +1,12 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
+import useIsClient from '@/hooks/useIsClient';
 import styles from './StudyHistory.module.css';
 
 export default function Board() {
-  const [isMounted, setIsMounted] = useState(false);
+  // 브라우저에서 그리는 중인지 (서버 렌더링 때는 false)
+  const isMounted = useIsClient();
   const [posts, setPosts] = useState([
     { id: 1, title: 'React 기본 개념', author: '홍길동', date: '2024-03-13' },
     { id: 2, title: 'Next.js 서버 구성', author: '김철수', date: '2024-03-12' },
@@ -15,10 +17,6 @@ export default function Board() {
       date: '2024-03-10',
     },
   ]);
-
-  useEffect(() => {
-    setIsMounted(true);
-  }, []);
 
   return (
     <>

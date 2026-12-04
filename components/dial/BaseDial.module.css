@@ -1,3 +1,4 @@
+/* 오른쪽 아래 "맨 위로" 버튼 */
 .speed-dial-container {
   position: fixed;
   bottom: 24px;
@@ -6,25 +7,26 @@
 }
 
 .speed-dial-button {
-  width: 56px;
-  height: 56px;
+  width: 52px;
+  height: 52px;
   border-radius: 50%;
-  background-color: var(--color-info);
-  color: white;
+  background: var(--gradient-brand);
+  color: var(--color-on-brand);
   border: none;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-  transition: all 0.3s ease;
-  font-size: 1.2rem;
+  box-shadow: 0 8px 22px rgba(236, 72, 153, 0.35);
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+  font-size: 1.1rem;
 }
 
 .speed-dial-button:hover {
-  background-color: #1565c0;
-  transform: scale(1.1);
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
+  transform: translateY(-3px);
+  box-shadow: 0 12px 28px rgba(236, 72, 153, 0.45);
 }
 
 .speed-dial-button:active {
@@ -32,16 +34,5 @@
 }
 
 .speed-dial-button svg {
-  font-size: 1.2rem;
+  font-size: 1.1rem;
 }
-
-/* 다크모드 스타일 */
-[data-theme='dark'] .speed-dial-button {
-  background-color: var(--color-info);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
-}
-
-[data-theme='dark'] .speed-dial-button:hover {
-  background-color: #1976d2;
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.6);
-} 

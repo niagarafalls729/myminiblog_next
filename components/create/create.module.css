@@ -1,44 +1,46 @@
-.input_title {
-  height: 10vh;
-}
+/* ───────────────────────────────────────────────
+ * 글쓰기 / 글 수정 (BaseCreate)
+ * 폭은 globals.css 의 .page-shell--narrow (880px) 를 따른다.
+ * ─────────────────────────────────────────────── */
+
 .create_wrap {
-  padding: 20px;
-  max-width: 60%;
-  margin: 0 auto;
+  /* 페이지 틀은 .page-shell 이 담당 (여기서는 추가 설정 없음) */
 }
 
-/* 모바일에서는 꽉차게 */
+/* 입력 칸 전체를 감싸는 카드 */
+.formCard {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 32px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+}
+
+/* 에디터 (툴바·본문 테두리는 globals.css 의 .ql-* 규칙)
+   ※ 높이를 에디터 전체(툴바 포함)에 주면 본문이 아래 칸을 덮으므로,
+     글 쓰는 영역(.ql-container)에만 높이를 준다. */
+.editorWrap {
+  width: 100%;
+}
+
+.editorWrap :global(.ql-container) {
+  height: 320px;
+}
+
 @media (max-width: 768px) {
-  .create_wrap {
-    max-width: 100%;
-    margin: 0;
-    padding: 20px;
+  .editorWrap :global(.ql-container) {
+    height: 260px;
   }
 }
 
-@media (max-width: 1080px) {
-  .captchaSection {
-    flex-direction: row;
-    gap: 16px;
-  }
-  
-  .passwordSection {
-    flex-direction: row;
-    gap: 16px;
-    margin-top: 16px;
-  }
-}
-@media (min-width: 1080px) {
-  .create_wrap {
-    width: 60%;
-    margin: auto;
-  }
-}
-
+/* captcha 줄: [숫자 표시] [입력칸] */
 .captchaSection {
   display: flex;
   gap: 16px;
-  align-items: flex-end;
+  align-items: stretch;
 }
 
 .captchaContainer {
@@ -51,66 +53,63 @@
   min-width: 0;
 }
 
+/* captcha 숫자 표시 상자 */
+.captchaDisplay {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 100%;
+  min-height: 48px;
+  padding: 8px 16px;
+  border: 1px dashed var(--brand);
+  border-radius: var(--radius-md);
+  background-color: var(--brand-soft);
+}
+
+.captchaText {
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--brand);
+  letter-spacing: 6px;
+}
+
+/* captcha 새로고침 버튼 */
+.refreshButton {
+  background: none;
+  border: none;
+  color: var(--brand);
+  cursor: pointer;
+  padding: 6px;
+  border-radius: 50%;
+  transition: transform 0.3s ease;
+}
+
+.refreshButton:hover {
+  transform: rotate(180deg);
+}
+
+/* 비밀번호 줄 */
 .passwordSection {
   display: flex;
   gap: 16px;
   align-items: flex-end;
-  margin-top: 16px;
 }
-
-
 
 .passwordInput {
   flex: 1;
   min-width: 0;
 }
 
-.captchaDisplay {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 8px 16px;
-  border: 1px solid var(--color-border);
-  border-radius: 4px;
-  background-color: var(--color-surface-variant);
-  min-height: 48px;
+/* 저장 버튼 줄 */
+.saveRow {
+  margin-top: 8px;
 }
 
-.captchaText {
-  font-size: 1.2rem;
-  font-weight: bold;
-  color: var(--color-text-primary);
-  letter-spacing: 2px;
-}
-
-.refreshButton {
-  background: none;
-  border: none;
-  color: var(--color-info);
-  cursor: pointer;
-  padding: 4px;
-  border-radius: 4px;
-  transition: background-color 0.2s;
-}
-
-.refreshButton:hover {
-  background-color: rgba(25, 118, 210, 0.1);
-}
-
-/* 다크모드 스타일 */
-[data-theme='dark'] .captchaDisplay {
-  background-color: var(--color-surface-variant);
-  border-color: var(--color-border);
-}
-
-[data-theme='dark'] .captchaText {
-  color: var(--color-text-primary);
-}
-
-[data-theme='dark'] .refreshButton {
-  color: var(--color-info);
-}
-
-[data-theme='dark'] .refreshButton:hover {
-  background-color: rgba(33, 150, 243, 0.1);
+/* ───────── 모바일 ───────── */
+@media (max-width: 768px) {
+  .formCard {
+    padding: 20px 16px;
+    border-radius: var(--radius-md);
+    box-shadow: none;
+  }
 }

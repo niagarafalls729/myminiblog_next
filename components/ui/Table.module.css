@@ -1,47 +1,66 @@
+/* ───────────────────────────────────────────────
+ * 공통 표 (방명록, 실베 등 목록 화면)
+ * - PC   : 둥근 카드 안의 표
+ * - 모바일: 글마다 카드 한 장 (Table.jsx 의 isMobile 분기)
+ * 색·모서리·그림자는 globals.css 의 토큰을 쓴다.
+ * ─────────────────────────────────────────────── */
+
+/* 표 전체를 감싸는 카드 */
 .tableContainer {
   width: 100%;
   overflow-x: auto;
-  border-radius: 8px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow-md);
 }
 
 .table {
   width: 100%;
   border-collapse: collapse;
   background-color: var(--color-surface);
-  table-layout: auto; /* 반응형을 위해 auto로 변경 */
+  table-layout: auto; /* 반응형을 위해 auto */
 }
 
+/* 머리글 줄 */
 .headerRow {
   background-color: var(--color-surface-variant);
 }
 
 .headerCell {
-  font-weight: 600;
-  font-size: 0.875rem;
-  color: var(--color-text-primary);
-  border-bottom: 2px solid var(--color-border);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--color-text-secondary);
+  border-bottom: 1px solid var(--color-border);
   text-align: left;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
+/* 글 한 줄 */
 .row {
   border-bottom: 1px solid var(--color-border);
   transition: background-color 0.2s ease;
+}
+
+.row:last-child {
+  border-bottom: none;
 }
 
 .row.clickable {
   cursor: pointer;
 }
 
-.row.hoverable:hover {
-  background-color: var(--color-surface-variant);
+.row.hoverable:hover,
+.row.clickable:hover {
+  background-color: var(--brand-soft);
 }
 
-.row.clickable:hover {
-  background-color: rgba(25, 118, 210, 0.1);
+/* 마우스를 올린 줄의 제목은 강조색으로 */
+.row.clickable:hover .cell:first-child {
+  color: var(--brand);
 }
 
 .row.striped:nth-child(even) {
@@ -49,25 +68,29 @@
 }
 
 .cell {
-  font-size: 0.875rem;
-  color: var(--color-text-primary);
+  font-size: 0.92rem;
+  color: var(--color-text-secondary);
   vertical-align: middle;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  max-width: 0; /* 텍스트 오버플로우를 위해 필요 */
+  max-width: 0; /* 텍스트 말줄임(...)을 위해 필요 */
+  transition: color 0.2s ease;
 }
 
-/* 제목 셀은 긴 텍스트를 허용하고 반응형으로 처리 */
+/* 제목 칸: 긴 글도 줄바꿈해서 보여주고 글자를 조금 더 진하게 */
 .cell:first-child {
   white-space: normal;
   word-wrap: break-word;
   max-width: none;
-  min-width: 200px; /* 최소 너비 설정 */
+  min-width: 200px;
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--color-text-primary);
 }
 
-/* 테이블 변형 스타일 */
-/* Compact 스타일 */
+/* ───────── 표 변형 (variant prop) ───────── */
+/* Compact: 촘촘하게 */
 .compact .table {
   font-size: 0.8rem;
 }
@@ -77,11 +100,7 @@
   padding: 8px 12px;
 }
 
-/* Wide 스타일 */
-.wide .table {
-  table-layout: auto;
-}
-
+/* Wide: 넓게 */
 .wide .headerCell,
 .wide .cell {
   padding: 20px;
@@ -89,318 +108,221 @@
   word-wrap: break-word;
 }
 
-/* Bordered 스타일 */
-.bordered .table {
-  border: 1px solid var(--color-border);
-}
-
+/* Bordered: 칸마다 선 */
 .bordered .headerCell,
 .bordered .cell {
   border: 1px solid var(--color-border);
 }
 
-/* Minimal 스타일 */
-.minimal .table {
-  box-shadow: none;
-  border: 1px solid var(--color-border);
-}
-
+/* Minimal: 기본 카드 모양 그대로 (예전 이름 유지용) */
 .minimal .headerRow {
-  background-color: transparent;
-  border-bottom: 1px solid var(--color-border);
+  background-color: var(--color-surface-variant);
 }
 
-.minimal .row {
-  border-bottom: 1px solid var(--color-border);
-}
-
-.minimal .row:hover {
-  background-color: rgba(0, 0, 0, 0.02);
-}
-
-/* Pagination */
+/* ───────── 아래쪽 페이지 이동 영역 ───────── */
 .pagination {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 16px;
-  background-color: var(--color-surface-variant);
+  gap: 16px;
+  padding: 16px 20px;
   border-top: 1px solid var(--color-border);
+  background-color: var(--color-surface);
 }
 
 .paginationInfo {
+  flex-shrink: 0;
   font-size: 0.875rem;
   color: var(--color-text-secondary);
 }
 
+.paginationInfo strong {
+  color: var(--color-text-primary);
+  font-weight: 700;
+}
+
+/* 검색창 (실베) */
 .searchContainer {
+  flex: 1;
   display: flex;
-  align-items: center;
-  gap: 8px;
-  position: relative;
+  justify-content: center;
+  max-width: 420px;
 }
 
 .searchInput {
-  padding: 10px 16px;
-  border: 2px solid var(--color-border);
-  border-radius: 8px;
-  background-color: var(--color-surface);
+  width: 100%;
+  padding: 10px 18px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background-color: var(--color-surface-variant);
   color: var(--color-text-primary);
-  font-size: 0.875rem;
-  width: 500px;
-  transition: all 0.3s ease;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+  font-size: 0.9rem;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    background-color 0.2s ease;
 }
 
 .searchInput:focus {
   outline: none;
-  border-color: var(--color-primary);
-  box-shadow:
-    0 0 0 3px rgba(25, 118, 210, 0.1),
-    0 4px 8px rgba(0, 0, 0, 0.1);
-  transform: translateY(-1px);
+  border-color: var(--brand);
+  background-color: var(--color-surface);
+  box-shadow: 0 0 0 4px var(--brand-soft);
 }
 
 .searchInput::placeholder {
-  color: var(--color-text-secondary);
-  font-style: italic;
-}
-
-.searchInput:hover {
-  border-color: var(--color-text-secondary);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  color: var(--color-text-disabled);
 }
 
 .paginationControls {
   display: flex;
-  gap: 8px;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 10px;
+}
+
+/* 현재 페이지 / 전체 페이지 */
+.pageIndicator {
+  min-width: 56px;
+  text-align: center;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--color-text-primary);
 }
 
 .paginationButton {
   padding: 8px 16px;
   border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
   background-color: var(--color-surface);
   color: var(--color-text-primary);
-  border-radius: 4px;
+  font-size: 0.85rem;
   cursor: pointer;
-  font-size: 0.875rem;
-  transition: all 0.2s ease;
+  transition:
+    border-color 0.2s ease,
+    color 0.2s ease,
+    background-color 0.2s ease;
 }
 
 .paginationButton:hover:not(:disabled) {
-  background-color: var(--color-surface-variant);
-  border-color: var(--color-text-secondary);
+  border-color: var(--brand);
+  color: var(--brand);
+  background-color: var(--brand-soft);
 }
 
 .paginationButton:disabled {
-  opacity: 0.5;
+  opacity: 0.4;
   cursor: not-allowed;
 }
 
-/* 모바일 카드 스타일 */
+/* ───────── 모바일 카드 ───────── */
 .mobileCards {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 0;
+  gap: 10px;
+  padding: 12px;
 }
 
 .mobileCard {
   position: relative;
   background-color: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   padding: 16px;
   cursor: pointer;
-  transition: all 0.2s ease;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
 }
 
 .mobileCard:hover {
-  background-color: var(--color-surface-variant);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  border-color: var(--brand);
+  box-shadow: var(--shadow-sm);
   transform: translateY(-1px);
 }
 
 .cardTitle {
-  font-size: 16px;
-  font-weight: 600;
+  font-size: 1rem;
+  font-weight: 500;
   color: var(--color-text-primary);
-  margin-bottom: 8px;
-  line-height: 1.4;
+  margin-bottom: 10px;
+  line-height: 1.45;
   word-break: break-word;
-  padding-right: 40px; /* 댓글 숫자 공간 확보 */
+  padding-right: 40px; /* 오른쪽 위 댓글 숫자 자리 */
 }
 
 .cardMeta {
   display: flex;
-  flex-direction: column;
-  gap: 4px;
-  font-size: 12px;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  font-size: 0.78rem;
   color: var(--color-text-secondary);
 }
 
 .metaItem {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
 }
 
-.metaItem::before {
-  content: '•';
-  color: var(--color-text-secondary);
-  margin-right: 4px;
+/* "작성자", "작성일" 같은 라벨 */
+.metaLabel {
+  color: var(--color-text-disabled);
 }
 
+/* 오른쪽 위 댓글 수 배지 */
 .cardNumber {
   position: absolute;
-  top: 12px;
-  right: 12px;
-  background-color: #ff4444;
-  color: white;
-  font-size: 12px;
-  font-weight: 600;
-  padding: 2px 6px;
-  border-radius: 12px;
-  min-width: 16px;
+  top: 14px;
+  right: 14px;
+  min-width: 24px;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--gradient-brand);
+  color: var(--color-on-brand);
+  font-size: 0.75rem;
+  font-weight: 700;
   text-align: center;
-  z-index: 10;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
 }
 
 .noData {
   text-align: center;
-  padding: 40px 20px;
+  padding: 48px 20px;
   color: var(--color-text-secondary);
-  font-size: 14px;
+  font-size: 0.95rem;
 }
 
-/* 다크모드 스타일 */
-[data-theme='dark'] .tableContainer {
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
-}
-
-[data-theme='dark'] .row.clickable:hover {
-  background-color: rgba(33, 150, 243, 0.1);
-}
-
-[data-theme='dark'] .row.striped:nth-child(even) {
-  background-color: rgba(255, 255, 255, 0.05);
-}
-
-[data-theme='dark'] .minimal .row:hover {
-  background-color: rgba(255, 255, 255, 0.05);
-}
-
-[data-theme='dark'] .paginationButton:hover:not(:disabled) {
-  background-color: var(--color-surface-variant);
-  border-color: var(--color-text-secondary);
-}
-
-[data-theme='dark'] .mobileCard {
-  background-color: var(--color-surface);
-  border-color: var(--color-border);
-}
-
-[data-theme='dark'] .mobileCard:hover {
-  background-color: var(--color-surface-variant);
-}
-
-[data-theme='dark'] .cardTitle {
-  color: var(--color-text-primary);
-}
-
-[data-theme='dark'] .cardMeta {
-  color: var(--color-text-secondary);
-}
-
-[data-theme='dark'] .metaItem::before {
-  color: var(--color-text-secondary);
-}
-
-[data-theme='dark'] .searchInput {
-  background-color: var(--color-surface);
-  border-color: var(--color-border);
-  color: var(--color-text-primary);
-}
-
-[data-theme='dark'] .searchInput:focus {
-  border-color: var(--color-primary);
-  box-shadow:
-    0 0 0 3px rgba(33, 150, 243, 0.2),
-    0 4px 8px rgba(0, 0, 0, 0.3);
-}
-
-[data-theme='dark'] .searchInput:hover {
-  border-color: var(--color-text-secondary);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
-}
-
-/* Responsive */
+/* ───────── 반응형 ───────── */
 @media (max-width: 1200px) {
-  .table {
-    font-size: 0.85rem;
-  }
-  
   .headerCell,
   .cell {
-    padding: 12px 8px !important;
+    padding: 14px 10px !important;
   }
 }
 
 @media (max-width: 768px) {
-  .headerCell,
-  .cell {
-    font-size: 0.8rem;
-    padding: 10px 6px !important;
+  .tableContainer {
+    border-radius: var(--radius-md);
+    box-shadow: none;
   }
-  
+
   .pagination {
     flex-direction: column;
     gap: 12px;
-    padding: 20px 16px;
+    padding: 16px;
   }
 
   .searchContainer {
     width: 100%;
-    justify-content: center;
+    max-width: none;
   }
 
   .searchInput {
-    width: 100%;
-    padding: 12px 16px;
-    font-size: 1rem;
-    border-radius: 12px;
-  }
-
-  .paginationInfo {
-    text-align: center;
-    font-size: 0.9rem;
+    font-size: 1rem; /* 아이폰에서 입력할 때 화면이 확대되지 않도록 16px */
   }
 
   .paginationControls {
     justify-content: center;
-    gap: 12px;
-  }
-
-  .paginationButton {
-    padding: 10px 20px;
-    font-size: 0.9rem;
-    border-radius: 8px;
-  }
-}
-
-@media (max-width: 480px) {
-  .table {
-    font-size: 0.75rem;
-  }
-  
-  .headerCell,
-  .cell {
-    padding: 8px 4px !important;
-  }
-  
-  .cell:first-child {
-    min-width: 150px;
   }
 }

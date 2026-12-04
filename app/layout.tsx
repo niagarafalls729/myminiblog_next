@@ -4,16 +4,18 @@ import UseFooter from './layout/footer/Index';
 import Navigation from './layout/navigation/Index';
 import '@fortawesome/fontawesome-svg-core/styles.css';
 import { Providers } from '@/redux/provider';
-import 'react-quill/dist/quill.snow.css';
+// 에디터 스타일 (예전 react-quill 은 React 19 미지원이라 react-quill-new 로 교체)
+import 'react-quill-new/dist/quill.snow.css';
 
 const inter = Inter({ subsets: ['latin'] });
 export const metadata = {
-  title: '지수의 블로그 v2',
-  description: '개인 공부 적용하면서 계속해서 발전 하는 블로그 입니다.',
+  title: '김지수 | Full-stack Developer',
+  description:
+    '화면부터 서버, DB, 배포까지 직접 만드는 풀스택 개발자 김지수의 포트폴리오 블로그입니다.',
 };
 export default function RootLayout({ children }: any) {
   return (
-    <html>
+    <html lang="ko">
       <meta
         name="viewport"
         content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0"

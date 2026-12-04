@@ -1,6 +1,30 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+/* Tailwind CSS v4: 예전 @tailwind base/components/utilities 세 줄을 이 한 줄로 대신한다. */
+@import 'tailwindcss';
+
+/*
+ * Tailwind v3 → v4 기본 스타일 차이 보정 (Tailwind 공식 업그레이드 가이드 권장)
+ *  - v4 는 버튼 커서가 기본(화살표)이고, 테두리 기본색이 currentColor 로 바뀌었다.
+ *  - 기존 화면과 똑같이 보이도록 v3 때 값으로 맞춰 둔다.
+ */
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentColor);
+  }
+
+  button:not(:disabled),
+  [role='button']:not(:disabled) {
+    cursor: pointer;
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--color-gray-400);
+  }
+}
 
 :root {
   --color-primary-accent: #2614c7;
@@ -15,15 +39,44 @@
 
   /* 다크모드용 변수들 */
   --color-surface: #ffffff;
-  --color-surface-variant: #f5f5f5;
-  --color-border: #e0e0e0;
-  --color-text-primary: #333333;
-  --color-text-secondary: #666666;
-  --color-text-disabled: #999999;
+  --color-surface-variant: #f6f7f9;
+  --color-border: #e7e9ee;
+  --color-text-primary: #1f2328;
+  --color-text-secondary: #6b7280;
+  --color-text-disabled: #9ca3af;
   --color-error: #d32f2f;
   --color-success: #2e7d32;
   --color-warning: #ed6c02;
   --color-info: #1976d2;
+
+  /* ───────── 포트폴리오 공통 디자인 토큰 ─────────
+   * 모든 페이지가 같은 색·모서리·그림자를 쓰도록 여기 한 곳에서 관리한다.
+   * (홈 화면의 핫핑크 포인트(.pin_point)에서 가져온 핑크 → 보라 계열)
+   */
+  --brand: #db2777; /* 글자·아이콘 강조색 (흰 배경에서도 잘 읽히는 진한 핑크) */
+  --brand-strong: #be185d; /* 강조색 hover */
+  --brand-2: #7c3aed; /* 보조 강조색 (보라) */
+  --brand-soft: rgba(236, 72, 153, 0.1); /* 강조색 옅은 배경 (hover, 배지) */
+  --gradient-brand: linear-gradient(135deg, #ec4899 0%, #8b5cf6 100%);
+  --color-on-brand: #ffffff; /* 그라데이션 위 글자색 */
+
+  /* 반투명 헤더 배경 */
+  --color-surface-glass: rgba(255, 255, 255, 0.78);
+
+  /* 모서리 둥글기 */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-pill: 999px;
+
+  /* 그림자 */
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05), 0 1px 3px rgba(15, 23, 42, 0.07);
+  --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+  --shadow-lg: 0 20px 48px rgba(15, 23, 42, 0.12);
+
+  /* 페이지 폭 */
+  --page-max: 1080px; /* 목록 화면 */
+  --page-narrow: 880px; /* 글 읽기·글쓰기 화면 */
 }
 
 [data-theme='dark'] {
@@ -32,22 +85,32 @@
   --color-button: #90caf9;
   --color-paragraph: #b0b0b0;
   --color-button-text: #000000;
-  --color-background: #121212;
+  --color-background: #0f1115;
   --color-anchor: #90caf9;
   --color-span: #ffffff;
   --color-p: #ffffff;
 
   /* 다크모드용 변수들 */
-  --color-surface: #1e1e1e;
-  --color-surface-variant: #2d2d2d;
-  --color-border: #404040;
-  --color-text-primary: #ffffff;
-  --color-text-secondary: #b0b0b0;
-  --color-text-disabled: #666666;
+  --color-surface: #181b21;
+  --color-surface-variant: #22262e;
+  --color-border: #2f343d;
+  --color-text-primary: #f3f4f6;
+  --color-text-secondary: #a1a8b3;
+  --color-text-disabled: #6b7280;
   --color-error: #f44336;
   --color-success: #4caf50;
   --color-warning: #ff9800;
   --color-info: #2196f3;
+
+  /* 포트폴리오 공통 디자인 토큰 (다크) */
+  --brand: #f472b6;
+  --brand-strong: #f9a8d4;
+  --brand-2: #a78bfa;
+  --brand-soft: rgba(244, 114, 182, 0.14);
+  --color-surface-glass: rgba(15, 17, 21, 0.78);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 20px 48px rgba(0, 0, 0, 0.45);
 }
 
 * {
@@ -111,9 +174,6 @@ p {
   font-size: 18px;
   font-weight: 300;
 }
-[data-theme='dark'] p {
-  color: rgb(255, 255, 255) !important;
-}
 
 @media (prefers-color-scheme: dark) {
   :root {
@@ -158,4 +218,158 @@ div {
   .mo_display {
     margin-bottom: 16px;
   }
+}
+
+/* ───────────────────────────────────────────────
+ * 포트폴리오 공통 레이아웃 / 버튼
+ * 각 페이지에서 className="page-shell" 처럼 그대로 쓴다.
+ * ─────────────────────────────────────────────── */
+
+/* 글자를 드래그했을 때 색 */
+::selection {
+  background: var(--brand-soft);
+  color: var(--brand);
+}
+
+/* PC 에서는 상단 메뉴가 화면 끝까지 닿도록 바깥 여백을 없앤다.
+   (모바일 메뉴는 .wrap 의 10px 여백을 기준으로 위치를 잡고 있어서 모바일은 그대로 둔다) */
+@media (min-width: 1081px) {
+  .wrap {
+    padding: 0;
+  }
+
+  .content-wrap {
+    padding: 0 10px;
+  }
+}
+
+/* 페이지 본문 틀: 가운데 정렬 + 최대 폭 + 위아래 여백 */
+.page-shell {
+  width: 100%;
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: 48px 24px 80px;
+}
+
+/* 글 읽기·글쓰기처럼 좁게 보여줄 화면 */
+.page-shell--narrow {
+  max-width: var(--page-narrow);
+}
+
+@media (max-width: 768px) {
+  .page-shell {
+    padding: 16px 4px 48px;
+  }
+}
+
+/* 브랜드 색 버튼 (링크·버튼 모두 사용 가능) */
+.btn-brand {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 22px;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: var(--gradient-brand);
+  color: var(--color-on-brand);
+  font-size: 0.95rem;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 6px 18px rgba(236, 72, 153, 0.28);
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.btn-brand:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(236, 72, 153, 0.36);
+  color: var(--color-on-brand);
+}
+
+.btn-brand:active {
+  transform: translateY(0);
+}
+
+/* 테두리만 있는 보조 버튼 */
+.btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 20px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  font-size: 0.95rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition:
+    border-color 0.2s ease,
+    color 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.btn-ghost:hover {
+  border-color: var(--brand);
+  color: var(--brand);
+  background: var(--brand-soft);
+}
+
+/* ───────── 에디터(Quill) 모양을 사이트 카드 스타일에 맞춤 ───────── */
+.ql-toolbar.ql-snow {
+  border: 1px solid var(--color-border) !important;
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+  background: var(--color-surface-variant);
+  padding: 10px 12px !important;
+}
+
+.ql-container.ql-snow {
+  border: 1px solid var(--color-border) !important;
+  border-top: none !important;
+  border-radius: 0 0 var(--radius-md) var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  font-size: 1rem;
+}
+
+.ql-editor {
+  line-height: 1.7;
+}
+
+[data-theme='dark'] .ql-snow .ql-picker,
+[data-theme='dark'] .ql-snow .ql-picker-label {
+  color: var(--color-text-primary);
+}
+
+[data-theme='dark'] .ql-snow .ql-picker-options {
+  background: var(--color-surface);
+  border-color: var(--color-border);
+}
+
+/* ───────── 알림창(SweetAlert2) 모양 맞춤 ───────── */
+.swal2-popup {
+  border-radius: var(--radius-lg) !important;
+}
+
+[data-theme='dark'] .swal2-popup {
+  background: var(--color-surface) !important;
+  color: var(--color-text-primary) !important;
+}
+
+[data-theme='dark'] .swal2-title,
+[data-theme='dark'] .swal2-html-container {
+  color: var(--color-text-primary) !important;
+}
+
+/* 불러오는 중 / 데이터 없음 안내 문구 (상세·글쓰기 화면 공통) */
+.page-loading {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 240px;
+  font-size: 1.05rem;
+  color: var(--color-text-secondary);
 }

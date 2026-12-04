@@ -1,5 +1,6 @@
 'use client';
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
+import useIsClient from '@/hooks/useIsClient';
 import Table from '@/components/ui/Table';
 import styles from './guestBookTable.module.css';
 
@@ -12,13 +13,10 @@ export default function GuestBookTable({
   loading 
 }) {
   const [rowsPerPage, setRowsPerPage] = useState(10);
-  const [mounted, setMounted] = useState(false);
+  // 브라우저에서 그리는 중인지 (서버 렌더링 때는 false)
+  const mounted = useIsClient();
 
   const currentPage = (pagination?.page || 1) - 1;
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   const handleChangePage = (newPage) => {
     if (onPageChange) {

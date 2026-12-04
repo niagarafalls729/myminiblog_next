@@ -1,9 +1,9 @@
-import { configureStore } from '@reduxjs/toolkit';
+// combineReducers 도 @reduxjs/toolkit 에서 가져온다. ('redux' 는 package.json 에 직접 없는 패키지)
+import { configureStore, combineReducers } from '@reduxjs/toolkit';
 import darkSlice from './features/darkSlice';
 import counterReducerJS from './features/counterSliceJS';
 import userSlice from './features/userSlice';
 import weatherSlice from './features/weatherSlice';
-import { combineReducers } from 'redux';
 
 import { persistReducer } from 'redux-persist';
 // import storage from 'redux-persist/lib/storage';
