@@ -18,6 +18,7 @@
  *    (게시글 본문은 모두 브라우저에서 API 로 받아오므로 화면에는 영향이 없다.)
  */
 import DOMPurify from 'dompurify';
+import { API_BASE_URL, OLD_BACKEND_ORIGINS } from '@/data/siteData';
 
 // iframe 으로 넣어도 되는 주소 (유튜브 동영상 embed 만 허용)
 const ALLOWED_IFRAME_SRC_PREFIXES = [
@@ -86,6 +87,17 @@ const registerHooks = () => {
  * @param {string} dirtyHtml 사용자가 작성한 HTML
  * @returns {string} 정화된 HTML (서버 렌더링 중이거나 값이 없으면 '')
  */
+// 예전 백엔드 주소(http://IP:4000)로 저장된 이미지를 지금 주소(https://도메인/backend)로 바꾼다.
+//  (DB 는 그대로 두고 화면에 그릴 때만 바꾼다)
+function replaceOldBackendUrls(html) {
+  if (!API_BASE_URL) return html;
+  let result = html;
+  for (const oldOrigin of OLD_BACKEND_ORIGINS) {
+    result = result.split(oldOrigin).join(API_BASE_URL);
+  }
+  return result;
+}
+
 export default function sanitizeHtml(dirtyHtml) {
   if (typeof dirtyHtml !== 'string' || dirtyHtml === '') {
     return '';
@@ -98,7 +110,7 @@ export default function sanitizeHtml(dirtyHtml) {
 
   registerHooks();
 
-  return DOMPurify.sanitize(dirtyHtml, {
+  return DOMPurify.sanitize(replaceOldBackendUrls(dirtyHtml), {
     ADD_TAGS: ['iframe'],
     ADD_ATTR: EXTRA_ALLOWED_ATTRIBUTES,
     FORBID_TAGS: FORBIDDEN_TAGS,
