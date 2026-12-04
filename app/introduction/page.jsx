@@ -8,6 +8,7 @@ import BaseDial from '@/components/dial/BaseDial';
 import TypedText from '@/components/typed/index';
 import Reveal from '@/components/motion/Reveal';
 import { getFeaturedProjects } from '@/data/careerData';
+import { PORTFOLIO_PDF } from '@/data/siteData';
 
 // 이름 아래에서 한 줄씩 타이핑되며 바뀌는 문구
 const ROLE_TEXTS = [
@@ -63,10 +64,23 @@ export default function Introduction() {
             <Link href="/activeOverview/Project" className="btn-brand">
               저의 참여 프로젝트 보기 👉
             </Link>
+            {/* 포트폴리오 PDF 내려받기 */}
+            <a
+              href={PORTFOLIO_PDF.url}
+              download={PORTFOLIO_PDF.downloadName}
+              className="btn-ghost"
+            >
+              📄 포트폴리오 PDF
+            </a>
             <Link href="/guestBook" className="btn-ghost">
               방명록 남기기
             </Link>
           </div>
+
+          {/* 터미널 모드 안내 */}
+          <p className={`${styles.terminalHint} ${styles.fadeUp} ${styles.delay3}`}>
+            <kbd>Ctrl</kbd> + <kbd>K</kbd> 를 눌러 터미널로 둘러보세요
+          </p>
 
           {/* 숫자 요약 (화면에 보이면 숫자가 올라간다) */}
           <div className={`${styles.fadeUp} ${styles.delay4}`}>

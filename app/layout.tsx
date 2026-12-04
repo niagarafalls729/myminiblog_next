@@ -4,6 +4,8 @@ import UseFooter from './layout/footer/Index';
 import Navigation from './layout/navigation/Index';
 import '@fortawesome/fontawesome-svg-core/styles.css';
 import { Providers } from '@/redux/provider';
+// Ctrl+K 터미널 모드 (모든 페이지에서 사용)
+import TerminalMode from '@/components/terminal/TerminalMode';
 // 에디터 스타일 (예전 react-quill 은 React 19 미지원이라 react-quill-new 로 교체)
 import 'react-quill-new/dist/quill.snow.css';
 
@@ -31,6 +33,7 @@ export default function RootLayout({ children }: any) {
             <div className="content-wrap">{children}</div>
           </div>
           <UseFooter />
+          <TerminalMode />
         </Providers>
       </body>
     </html>

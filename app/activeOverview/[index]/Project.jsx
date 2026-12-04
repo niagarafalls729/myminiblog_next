@@ -4,6 +4,7 @@ import useIsClient from '@/hooks/useIsClient';
 import styles from './activeOverview.module.css';
 import Career from '@/app/introduction/career';
 import PageHeader from '@/components/layout/PageHeader';
+import { PORTFOLIO_PDF, CONTACT } from '@/data/siteData';
 
 export default function Proejct() {
   // 브라우저에서 그리는 중인지 (서버 렌더링 때는 false)
@@ -31,11 +32,19 @@ export default function Proejct() {
                 어떠한 질문이나 제안이 있으시면 언제든지 연락 주시기 바랍니다.
               </p>
               <div className={styles['contact_links']}>
-                <a href="tel:010-9898-9845" className="btn-ghost">
-                  👻 010-9898-9845
+                <a href={`tel:${CONTACT.phone}`} className="btn-ghost">
+                  👻 {CONTACT.phone}
                 </a>
-                <a href="mailto:wltn729@gmail.com" className="btn-brand">
-                  👌 wltn729@gmail.com
+                <a href={`mailto:${CONTACT.email}`} className="btn-brand">
+                  👌 {CONTACT.email}
+                </a>
+                {/* 포트폴리오 PDF 내려받기 */}
+                <a
+                  href={PORTFOLIO_PDF.url}
+                  download={PORTFOLIO_PDF.downloadName}
+                  className="btn-ghost"
+                >
+                  📄 포트폴리오 PDF
                 </a>
               </div>
             </section>

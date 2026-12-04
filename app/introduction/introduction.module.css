@@ -607,3 +607,29 @@
     animation: none;
   }
 }
+
+/* 첫 화면 "Ctrl + K" 터미널 모드 안내 */
+.terminalHint {
+  margin: 14px 0 0;
+  color: var(--color-text-secondary);
+  font-size: 0.85rem;
+}
+
+.terminalHint kbd {
+  display: inline-block;
+  padding: 1px 7px;
+  border: 1px solid var(--color-border);
+  border-bottom-width: 2px;
+  border-radius: 6px;
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  font-family: 'Consolas', 'Menlo', monospace;
+  font-size: 0.8rem;
+}
+
+/* 휴대폰은 키보드가 없으니 안내를 숨긴다 (왼쪽 아래 >_ 버튼으로 연다) */
+@media (max-width: 768px) {
+  .terminalHint {
+    display: none;
+  }
+}
