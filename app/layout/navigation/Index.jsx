@@ -95,6 +95,11 @@ const Pc = () => {
                   </Link>
                 </li>
                 <li>
+                  <Link href="/town" className={getMenuClass('/town')}>
+                    우리 동네
+                  </Link>
+                </li>
+                <li>
                   <SmartLink
                     href="/guestBook"
                     as="/guestBook"
@@ -309,6 +314,10 @@ const Mo = props => {
                   </Link> */}
                 </div>
               </div>
+
+              <Link href="/town" onClick={handleShowNavbar} className="nav-item">
+                우리 동네
+              </Link>
 
               <SmartLink
                 href="/guestBook"
