@@ -45,7 +45,8 @@ export const PAGES = {
   architecture: { path: '/activeOverview/Architecture', label: '블로그 구성도' },
   github: { path: '/activeOverview/Github', label: 'GitHub 활동' },
   guestbook: { path: '/guestBook', label: '방명록' },
-  dcbest: { path: '/dcbest', label: '실시간 베스트' },
+  town: { path: '/town', label: '우리 동네 (놀이터)' },
+  dcbest: { path: '/dcbest', label: '실시간 베스트 (놀이터)' },
 };
 
 export const COMMANDS = {

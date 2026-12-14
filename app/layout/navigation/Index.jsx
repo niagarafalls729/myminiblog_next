@@ -21,6 +21,14 @@ import { useAppDispatch, useAppSelector } from '@/redux/hooks';
 import Typed from '@/components/typed/index';
 import dayjs from 'dayjs';
 
+// "놀이터" 메뉴에 묶어 보여 줄 페이지 (이력서·포트폴리오와 상관없는 재미용 페이지)
+//  - 여기에 한 줄 추가하면 PC 드롭다운과 모바일 메뉴에 같이 나온다.
+const PLAYGROUND_MENUS = [
+  { href: '/town', label: '우리 동네', desc: '안양시청 주변 3D 미니어처' },
+  { href: '/dcbest', label: '실베', desc: '10분마다 모으는 실시간 베스트' },
+];
+const PLAYGROUND_TITLE = '놀이터';
+
 // 현재 페이지 상태를 유지하는 스마트 링크 컴포넌트
 const SmartLink = ({ href, children, className, onClick, as }) => {
   const pathname = usePathname();
@@ -68,6 +76,11 @@ const Pc = () => {
     return isActive ? 'active' : '';
   };
 
+  // 놀이터 안의 페이지를 보고 있으면 "놀이터" 메뉴에도 표시
+  const isPlaygroundActive = PLAYGROUND_MENUS.some(menu =>
+    pathname.startsWith(menu.href)
+  );
+
   return (
     <>
       <div className="underLine">
@@ -95,11 +108,6 @@ const Pc = () => {
                   </Link>
                 </li>
                 <li>
-                  <Link href="/town" className={getMenuClass('/town')}>
-                    우리 동네
-                  </Link>
-                </li>
-                <li>
                   <SmartLink
                     href="/guestBook"
                     as="/guestBook"
@@ -108,10 +116,31 @@ const Pc = () => {
                     방명록
                   </SmartLink>
                 </li>
-                <li>
-                  <Link href="/dcbest" className={getMenuClass('/dcbest')}>
-                    실베
-                  </Link>
+                {/* 놀이터: 마우스를 올리거나 Tab 으로 들어오면 하위 메뉴가 펼쳐진다 */}
+                <li className="nav-dropdown">
+                  <button
+                    type="button"
+                    className={`nav-dropdown-toggle ${isPlaygroundActive ? 'active' : ''}`}
+                    aria-haspopup="true"
+                  >
+                    {PLAYGROUND_TITLE}
+                    <FontAwesomeIcon icon={faChevronDown} className="nav-dropdown-arrow" />
+                  </button>
+                  <ul className="nav-dropdown-menu">
+                    {PLAYGROUND_MENUS.map(menu => (
+                      <li key={menu.href}>
+                        <Link
+                          href={menu.href}
+                          className={getMenuClass(menu.href)}
+                          // 누른 뒤 포커스가 남아 있으면 메뉴가 계속 펼쳐져 있으므로 포커스를 뺀다
+                          onClick={event => event.currentTarget.blur()}
+                        >
+                          <span className="nav-dropdown-label">{menu.label}</span>
+                          <span className="nav-dropdown-desc">{menu.desc}</span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
                 </li>
                 {userStatus ? (
                   <>
@@ -315,10 +344,6 @@ const Mo = props => {
                 </div>
               </div>
 
-              <Link href="/town" onClick={handleShowNavbar} className="nav-item">
-                우리 동네
-              </Link>
-
               <SmartLink
                 href="/guestBook"
                 onClick={handleShowNavbar}
@@ -327,13 +352,29 @@ const Mo = props => {
                 방명록
               </SmartLink>
 
-              <Link
-                href="/dcbest"
-                onClick={handleShowNavbar}
-                className="nav-item"
-              >
-                실베
-              </Link>
+              {/* 놀이터 (우리 동네, 실베) */}
+              <div className="nav-item">
+                <button className="nav-toggle" onClick={handleChange(3)}>
+                  <span>{PLAYGROUND_TITLE}</span>
+                  <FontAwesomeIcon
+                    icon={expanded === 3 ? faChevronUp : faChevronDown}
+                  />
+                </button>
+                <div
+                  className={`nav-submenu ${expanded === 3 ? 'expanded' : ''}`}
+                >
+                  {PLAYGROUND_MENUS.map(menu => (
+                    <Link
+                      key={menu.href}
+                      href={menu.href}
+                      onClick={handleShowNavbar}
+                      className="nav-subitem"
+                    >
+                      {menu.label}
+                    </Link>
+                  ))}
+                </div>
+              </div>
 
               {userStatus ? (
                 <div className="nav-item">
