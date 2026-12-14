@@ -46,8 +46,8 @@ const CONFIG = {
   name: '안양시청 일대',
   // 안양시청 건물(OSM way 82085825)의 중심 좌표
   center: { lat: 37.3942868, lon: 126.9568682 },
-  // 중심에서 사방으로 몇 m 까지 담을지 (650 → 1.3km × 1.3km)
-  halfSize: 650,
+  // 중심에서 사방으로 몇 m 까지 담을지 (1300 → 2.6km × 2.6km)
+  halfSize: 1300,
   // 원본을 받을 때는 가장자리를 조금 넓게 받는다 (잘라낼 여유)
   fetchMargin: 60,
   outputFile: path.join(PROJECT_ROOT, 'public/town/anyang-cityhall.json'),
@@ -55,11 +55,12 @@ const CONFIG = {
     'https://overpass-api.de/api/interpreter',
     'https://overpass.kumi.systems/api/interpreter',
     'https://overpass.private.coffee/api/interpreter',
+    'https://maps.mail.ru/osm/tools/overpass/api/interpreter',
   ],
   // 나무 위치를 매번 똑같이 만들기 위한 난수 시드
   randomSeed: 20261214,
   // 나무가 너무 많으면 느려지므로 최대 개수를 정한다
-  maxTrees: 3600,
+  maxTrees: 9000,
 };
 
 // 층 하나의 높이(m). 층수만 있고 높이가 없는 건물은 "층수 × 이 값" 으로 계산한다.
@@ -193,7 +194,7 @@ function buildOverpassQuery() {
   const east = CONFIG.center.lon + half / METERS_PER_DEG_LON;
   const bbox = [south, west, north, east].map(v => v.toFixed(6)).join(',');
 
-  return `[out:json][timeout:120];
+  return `[out:json][timeout:300][maxsize:536870912];
 (
   way["building"](${bbox});
   relation["building"]["type"="multipolygon"](${bbox});
@@ -226,13 +227,15 @@ async function fetchFromOverpass() {
           'User-Agent': 'town-diorama-builder/1.0',
         },
         body,
-        signal: AbortSignal.timeout(150_000),
+        signal: AbortSignal.timeout(330_000),
       });
       const text = await response.text();
       if (response.ok && text.trim().startsWith('{')) {
         return JSON.parse(text);
       }
-      console.warn(`  실패 (${response.status}) → 다음 서버로`);
+      // 응답 앞부분을 보여 줘서 왜 실패했는지(시간 초과, 과부하 등) 알 수 있게 한다
+      const preview = text.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 160);
+      console.warn(`  실패 (${response.status}: ${preview}) → 다음 서버로`);
     } catch (error) {
       console.warn(`  실패 (${error.message}) → 다음 서버로`);
     }
@@ -621,6 +624,25 @@ function processBuildings(elements) {
     }
   }
   return buildings;
+}
+
+/**
+ * OSM 에 없어서 GIS건물통합정보 외곽선으로 새로 만든 건물을 넣는다
+ * (사각형 밖은 자르고, 너무 작은 조각은 뺀다)
+ */
+function addMissingGisBuildings(buildings, missing) {
+  const half = CONFIG.halfSize;
+  let added = 0;
+  for (const item of missing) {
+    const clipped = clipPolygonToSquare(item.ring, half);
+    if (clipped.length < 3) continue;
+    const cleaned = cleanRing(clipped);
+    if (!cleaned || Math.abs(signedArea(cleaned)) < 8) continue;
+    const { ring, ...fields } = item; // ring 은 위에서 자르고 정리했으니 나머지 값만 쓴다
+    buildings.push({ ...fields, p: flatten(cleaned), src: 'gis' });
+    added++;
+  }
+  console.log(`  GIS 건물 ${added}채 추가 → 건물 모두 ${buildings.length}채`);
 }
 
 /* =============================================================
@@ -1169,6 +1191,7 @@ async function main() {
         floorHeight: FLOOR_HEIGHT,
       })
     : null;
+  if (gisHeights) addMissingGisBuildings(buildings, gisHeights.missing);
   const { graph: roadGraph, roadWays } = processRoads(elements);
   const walkGraph = processWalkways(elements);
   const signalCount = attachSignals(roadGraph, elements);

@@ -108,7 +108,7 @@ export function createSkyAndLight(scene, { lat, lon, shadowMapSize = 4096 }) {
   sun.castShadow = true;
   sun.shadow.mapSize.set(shadowMapSize, shadowMapSize);
   sun.shadow.camera.near = 100;
-  sun.shadow.camera.far = 3600;
+  sun.shadow.camera.far = 6400;
   sun.shadow.bias = -0.0003;
   scene.add(hemisphere, ambient, sun, sun.target);
 
@@ -159,10 +159,10 @@ export function createSkyAndLight(scene, { lat, lon, shadowMapSize = 4096 }) {
     }
 
     sun.target.position.copy(target);
-    sun.position.copy(target).addScaledVector(lightDirection, 1600);
+    sun.position.copy(target).addScaledVector(lightDirection, 2800);
 
     // 그림자 범위: 가까이 볼수록 좁고 선명하게
-    const half = clamp(viewDistance * 0.75, 140, 940);
+    const half = clamp(viewDistance * 0.75, 140, 1500);
     const shadowCamera = sun.shadow.camera;
     if (Math.abs(shadowCamera.right - half) > 1) {
       shadowCamera.left = -half;

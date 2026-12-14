@@ -1,8 +1,9 @@
 /**
  * 건물: 벽(아파트 창문 / 상가 유리벽) + 옥상 난간(파라펫) + 옥상 소품 + 시청 깃발
  *
- * 350채를 하나씩 Mesh 로 만들면 느리니까 벽은 벽끼리, 지붕은 지붕끼리 한 덩어리로 합친다.
+ * 수천 채를 하나씩 Mesh 로 만들면 느리니까 벽은 벽 무늬(스타일)별로, 지붕은 지붕끼리 한 덩어리로 합친다.
  * 건물마다 다른 색은 "꼭짓점 색(vertex color)"으로 칠한다.
+ * 어떤 무늬·색을 쓸지는 buildingLooks.js, 벽 무늬 그림은 facadeTextures.js 에 있다.
  *
  * 좌표 규칙: 바닥 다각형은 넓이 공식 Σ(a.x·b.z − b.x·a.z)/2 가 양수가 되는 방향으로 돈다.
  *            이때 변(dx, dz)의 바깥쪽 법선은 (dz, −dx) 이다.
@@ -10,6 +11,8 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { PALETTE, SCALE } from './config';
+import { FACADE_STYLES, createLookPicker } from './buildingLooks';
+import { createFacadeTexture } from './facadeTextures';
 import { clamp, createRandom, lerp, pick, toPoints } from './geometryHelpers';
 import { createBuildingDetails } from './buildingDetails';
 import { createSnowyMaterial } from './materials';
@@ -44,11 +47,6 @@ export function toRoofTopHeight(realHeight, kind, heightSource) {
   return toDisplayHeight(realHeight, kind, heightSource) + LID_THICKNESS;
 }
 
-// 상가·업무 건물은 유리벽, 나머지는 일반 창문
-function getWallStyle(kind) {
-  return kind === 'shop' ? 'glass' : 'residential';
-}
-
 /**
  * @param options.maxAnisotropy 창문 무늬를 비스듬히 볼 때 흐려지지 않게
  * @param options.obstacles createTownObstacles(data) 결과 (간판을 길 쪽 벽에 달 때, 아파트 단지를 묶을 때 쓴다)
@@ -58,8 +56,10 @@ export function buildBuildings(data, { maxAnisotropy = 4, obstacles } = {}) {
   group.name = 'buildings';
   const random = createRandom(7);
 
-  // 벽은 창문 모양에 따라 두 묶음: 아파트·일반 건물 창문 / 상가·업무 건물 유리벽
-  const walls = { residential: createBuffer(true), glass: createBuffer(true) };
+  // 벽은 무늬(스타일)마다 한 묶음: 90년대 아파트 / 새 아파트 / 빌라 / 사무실 / 유리 빌딩 / 대형 매장 / 학교
+  const walls = {};
+  for (const style of Object.keys(FACADE_STYLES)) walls[style] = createBuffer(true);
+  const getLook = createLookPicker();
   const roofs = createBuffer(false);
   const rooftopProps = [];
   const detailEntries = []; // 동 번호·옥탑·간판을 달 건물 목록 (buildingDetails.js)
@@ -70,15 +70,12 @@ export function buildBuildings(data, { maxAnisotropy = 4, obstacles } = {}) {
     if (points.length < 3 || Math.abs(signedArea(points)) < 6) continue;
 
     const height = toDisplayHeight(building.h, building.k, building.hs);
-    const wallColor = new THREE.Color(pick(PALETTE.buildingWalls[building.k] || PALETTE.buildingWalls.etc, random));
-    const roofColor = new THREE.Color(pick(PALETTE.buildingRoofs[building.k] || PALETTE.buildingRoofs.etc, random));
-    // 같은 색이라도 밝기를 아주 조금씩 다르게 해서 단조롭지 않게
-    wallColor.offsetHSL(0, 0, (random() - 0.5) * 0.04);
+    // 연식·구조·단지·종류로 벽 무늬와 색을 고른다 (같은 단지는 같은 색)
+    const { style, wallColor, roofColor, parapetColor, accentColor } = getLook(building, points, random);
 
     const outline = createSoftOutline(points, CORNER_RADIUS);
-    addWalls(walls[getWallStyle(building.k)], outline, height, wallColor, random);
-    // 난간 옆면은 벽색보다 살짝 어둡게, 윗면은 옥상 바닥색
-    const parapetColor = wallColor.clone().offsetHSL(0, 0, -0.06);
+    addWalls(walls[style], outline, height, wallColor, random);
+    // 난간 옆면(아파트·학교는 옥상색, 나머지는 벽색보다 어둡게) + 윗면은 옥상 바닥색
     addLid(roofs, outline, height, parapetColor, roofColor);
 
     if (building.k === 'cityhall') {
@@ -86,7 +83,7 @@ export function buildBuildings(data, { maxAnisotropy = 4, obstacles } = {}) {
     } else {
       addRooftopProps(rooftopProps, points, height + LID_THICKNESS, random);
     }
-    detailEntries.push({ building, points, height, wallColor });
+    detailEntries.push({ building, points, height, wallColor, roofColor, accentColor, style });
   }
 
   /* ── 벽: 창문 무늬(낮) + 켜진 창문 불빛(밤) ── */
@@ -97,17 +94,18 @@ export function buildBuildings(data, { maxAnisotropy = 4, obstacles } = {}) {
   const wallMaterials = [];
   for (const style of Object.keys(walls)) {
     if (walls[style].vertexCount === 0) continue; // 이 모양의 건물이 하나도 없으면 건너뛴다
-    const windowTexture = createWindowTexture(style);
+    const windowTexture = createFacadeTexture(style);
     windowTexture.anisotropy = maxAnisotropy;
-    const isGlass = style === 'glass';
+    const { roughness, metalness, lit } = FACADE_STYLES[style];
     const wallMaterial = new THREE.MeshStandardMaterial({
       vertexColors: true,
       map: windowTexture,
-      emissive: '#ffffff',
-      emissiveMap: nightTexture,
+      // 창이 없는 벽(대형 매장)은 밤에도 불빛 무늬를 켜지 않는다
+      emissive: lit ? '#ffffff' : '#000000',
+      emissiveMap: lit ? nightTexture : null,
       emissiveIntensity: 0,
-      roughness: isGlass ? 0.5 : 0.86,
-      metalness: isGlass ? 0.1 : 0,
+      roughness,
+      metalness,
     });
     const wallMesh = new THREE.Mesh(toGeometry(walls[style]), wallMaterial);
     wallMesh.castShadow = true;
@@ -604,72 +602,8 @@ function createFlagTexture() {
 }
 
 /* ─────────────────────────────────────────────
- * 창문 무늬 텍스처 (한 칸 = 가로 3.4m × 한 층 높이)
- *  - residential: 아파트·일반 건물. 넓은 창 + 창살, 아래쪽에 층을 나누는 슬래브 띠
- *  - glass: 상가·업무 건물. 거의 전부 유리(커튼월) + 층 사이 어두운 띠
- *  - 바탕은 흰색이라서 꼭짓점 색(벽색)이 그대로 보인다
+ * 밤 창문 불빛 텍스처 (낮 벽 무늬는 facadeTextures.js)
  * ───────────────────────────────────────────── */
-
-function createWindowTexture(style) {
-  const size = 128;
-  const canvas = document.createElement('canvas');
-  canvas.width = size;
-  canvas.height = size;
-  const context = canvas.getContext('2d');
-  context.fillStyle = '#ffffff';
-  context.fillRect(0, 0, size, size);
-
-  if (style === 'glass') {
-    drawCurtainWallCell(context, size);
-  } else {
-    drawApartmentWindowCell(context, size);
-  }
-
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  texture.wrapS = THREE.RepeatWrapping;
-  texture.wrapT = THREE.RepeatWrapping;
-  return texture;
-}
-
-// 아파트 창 한 칸 (캔버스 위쪽 = 층의 위쪽)
-function drawApartmentWindowCell(context, size) {
-  // 층을 나누는 슬래브 띠 (살짝 어두운 콘크리트)
-  context.fillStyle = '#d6d3cc';
-  context.fillRect(0, size * 0.9, size, size * 0.1);
-  // 창문 테두리 그림자 (벽보다 조금 들어가 보이게)
-  context.fillStyle = '#aeaba5';
-  context.fillRect(size * 0.11, size * 0.19, size * 0.78, size * 0.59);
-  // 유리: 위는 하늘이 비쳐 조금 밝고, 아래로 갈수록 어둡다
-  const glass = context.createLinearGradient(0, size * 0.2, 0, size * 0.76);
-  glass.addColorStop(0, '#8a9fae');
-  glass.addColorStop(1, '#4c606f');
-  context.fillStyle = glass;
-  context.fillRect(size * 0.12, size * 0.2, size * 0.76, size * 0.56);
-  // 창틀: 가운데 세로 + 위쪽 가로 (미닫이 창)
-  context.fillStyle = '#e9e8e4';
-  context.fillRect(size * 0.494, size * 0.2, size * 0.012, size * 0.56);
-  context.fillRect(size * 0.12, size * 0.335, size * 0.76, size * 0.01);
-  // 창 아래 난간
-  context.fillStyle = '#bdbab4';
-  context.fillRect(size * 0.1, size * 0.76, size * 0.8, size * 0.025);
-}
-
-// 상가·업무 건물 유리벽 한 칸
-function drawCurtainWallCell(context, size) {
-  // 층 사이 띠 (유리 뒤 바닥판)
-  context.fillStyle = '#5b6168';
-  context.fillRect(0, size * 0.86, size, size * 0.14);
-  // 유리: 위는 밝고 아래는 어둡게
-  const glass = context.createLinearGradient(0, 0, 0, size * 0.86);
-  glass.addColorStop(0, '#9db3c2');
-  glass.addColorStop(1, '#4b6476');
-  context.fillStyle = glass;
-  context.fillRect(size * 0.02, 0, size * 0.96, size * 0.86);
-  // 세로 금속 틀
-  context.fillStyle = '#7b838a';
-  context.fillRect(size * 0.49, 0, size * 0.02, size * 0.86);
-}
 
 // 밤에 켜진 창문: 16 x 16 칸 중 일부만 따뜻한 색으로 빛난다 (검은색 = 꺼짐)
 function createNightWindowTexture(random) {

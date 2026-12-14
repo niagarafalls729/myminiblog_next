@@ -161,20 +161,20 @@ export const PALETTE = {
 // 카메라 바로가기 (target: 바라볼 곳, offset: 카메라를 target 에서 얼마나 떨어뜨릴지)
 //  - target 이 'cityHall' 이면 시청 위치, 'label:이름' 이면 그 이름표 위치를 쓴다.
 export const CAMERA_PRESETS = [
-  { key: 'overview', label: '전경', target: [0, 0, 40], offset: [-820, 1120, 1180] },
+  { key: 'overview', label: '전경', target: [0, 0, 40], offset: [-1500, 2050, 2160] }, // 2.6km 전체가 들어오게
   { key: 'cityhall', label: '안양시청', target: 'cityHall', offset: [-120, 110, 150] },
   { key: 'park', label: '중앙공원', target: 'label:평촌중앙공원', offset: [-170, 150, 200] },
   { key: 'road', label: '시민대로', target: [-60, 0, 160], offset: [-95, 70, 115] },
   { key: 'station', label: '범계역', target: 'label:범계역', offset: [-130, 120, 160] },
-  { key: 'top', label: '위에서', target: [0, 0, 0], offset: [0, 1900, 1] },
+  { key: 'top', label: '위에서', target: [0, 0, 0], offset: [0, 3600, 1] },
 ];
 
 // 카메라 조작 범위
 export const CAMERA_LIMITS = {
   fov: 30, // 화각이 좁을수록 미니어처처럼 보인다
   minDistance: 25,
-  maxDistance: 2800,
-  maxPolarAngle: 1.22, // 약 70도. 이보다 눕히면 땅 밑이 보인다
+  maxDistance: 5200, // 2.6km × 2.6km 전체를 한눈에 볼 수 있을 만큼
+  maxPolarAngle: 1.4, // 약 80도. 낮게 눕혀 보면 지평선의 먼 산이 보인다 (더 눕히면 받침대 밑이 보인다)
 };
 
 // 시간 재생 속도: 하루(24시간)를 2분에 → 86400초 / 120초 = 720배
@@ -182,8 +182,8 @@ export const DAY_PLAY_SPEED = 720;
 
 // 차량·보행자 최대 수 (기기가 느리면 줄인다)
 // 출퇴근 시간(교통량 1.0)에 길 위에 있을 최대 수
-// 차로 길이가 약 54km 라서 수백 대는 있어야 신호 앞에 줄이 서고 정체가 눈에 보인다
+// 범위를 2.6km 로 넓혀 길이 몇 배로 늘었으니, 그만큼 차·사람도 늘린다 (너무 늘리면 느려져서 2배 안쪽)
 export const CROWD_LIMITS = {
-  desktop: { cars: 720, buses: 16, people: 420, parkedCars: 4200 },
-  mobile: { cars: 320, buses: 8, people: 200, parkedCars: 1600 }, // parkedCars: 주차장에 세워 둔 차 최대 대수
+  desktop: { cars: 1300, buses: 28, people: 760, parkedCars: 5500 },
+  mobile: { cars: 520, buses: 12, people: 320, parkedCars: 2400 }, // parkedCars: 주차장에 세워 둔 차 최대 대수
 };

@@ -33,7 +33,7 @@ const PARALLEL_STALL = { width: 2.3, length: 6 }; // 노변(평행) 주차 칸 (
 const LINE_WIDTH = 0.12; // 주차선 폭 (m)
 const SIDEWALK_CLEARANCE = 2.8; // 차가 다니는 길에서는 인도 폭만큼 더 떨어져야 한다 (m)
 const SUV_SHARE = 0.4; // 주차된 차 중 SUV 비율
-const MAX_STALLS = 12000; // 혹시 데이터가 아주 커질 때를 대비한 안전 상한 (넘으면 더 긋지 않는다)
+const MAX_STALLS = 30000; // 혹시 데이터가 아주 커질 때를 대비한 안전 상한 (넘으면 더 긋지 않는다)
 
 /**
  * 주차 칸에 차가 있는 비율 (0 ~ 1)

@@ -7,8 +7,8 @@
 import * as THREE from 'three';
 import { clamp, createRandom, mergeAll } from './geometryHelpers';
 
-const CLOUD_COUNT = 18;
-const CLOUD_AREA = 900; // 구름이 떠다니는 범위 (중심에서 ±)
+const CLOUD_COUNT = 40;
+const CLOUD_AREA = 1700; // 구름이 떠다니는 범위 (중심에서 ±)
 const CLOUD_HEIGHT = 260; // 구름 높이(m). 가장 높은 아파트(약 180m)보다 위
 const RAIN_COUNT = 7000;
 const SNOW_COUNT = 9000; // 눈송이가 작아서 개수를 늘린다

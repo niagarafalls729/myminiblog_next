@@ -82,27 +82,28 @@ function at(geometry, x, y, z) {
   return geometry;
 }
 
+// 사람은 화면에서 아주 작게 보이므로 둥근 부분의 조각 수를 적게 한다 (범위가 넓어져 사람이 많아졌다)
 function createPersonGeometries() {
   // 다리 하나: 엉덩이(y = 0)에서 아래로 늘어진 모양. 매 프레임 엉덩이를 중심으로 흔든다
-  const leg = new THREE.CapsuleGeometry(0.065, 0.72, 3, 6);
+  const leg = new THREE.CapsuleGeometry(0.065, 0.72, 2, 5);
   leg.translate(0, -0.425, 0);
 
   // 몸통(앞뒤로 얇고 옆으로 넓게) + 양팔
-  const torso = new THREE.CapsuleGeometry(0.165, 0.42, 4, 10);
+  const torso = new THREE.CapsuleGeometry(0.165, 0.42, 2, 8);
   torso.scale(0.72, 1, 1.12);
 
   const parts = {
     leg,
     body: mergeAll([
       at(torso, 0, 1.13, 0),
-      at(new THREE.CapsuleGeometry(0.048, 0.52, 3, 6), 0, 1.13, 0.215),
-      at(new THREE.CapsuleGeometry(0.048, 0.52, 3, 6), 0, 1.13, -0.215),
+      at(new THREE.CapsuleGeometry(0.048, 0.52, 2, 5), 0, 1.13, 0.215),
+      at(new THREE.CapsuleGeometry(0.048, 0.52, 2, 5), 0, 1.13, -0.215),
     ]),
-    head: at(new THREE.SphereGeometry(0.105, 12, 10), 0.01, 1.615, 0),
-    hair: at(new THREE.SphereGeometry(0.112, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.55), -0.012, 1.63, 0),
-    hat: at(new THREE.SphereGeometry(0.118, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.5), -0.005, 1.645, 0), // 털모자
+    head: at(new THREE.SphereGeometry(0.105, 8, 6), 0.01, 1.615, 0),
+    hair: at(new THREE.SphereGeometry(0.112, 8, 5, 0, Math.PI * 2, 0, Math.PI * 0.55), -0.012, 1.63, 0),
+    hat: at(new THREE.SphereGeometry(0.118, 8, 5, 0, Math.PI * 2, 0, Math.PI * 0.5), -0.005, 1.645, 0), // 털모자
     umbrella: mergeAll([
-      at(new THREE.SphereGeometry(0.55, 16, 6, 0, Math.PI * 2, 0, Math.PI * 0.42).scale(1, 0.55, 1), 0.08, 1.8, 0),
+      at(new THREE.SphereGeometry(0.55, 10, 4, 0, Math.PI * 2, 0, Math.PI * 0.42).scale(1, 0.55, 1), 0.08, 1.8, 0),
       at(new THREE.CylinderGeometry(0.012, 0.012, 1.08, 6), 0.08, 1.54, 0),
     ]),
   };

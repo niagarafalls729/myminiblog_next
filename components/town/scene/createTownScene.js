@@ -38,6 +38,7 @@ import { createPedestrians } from './pedestrians';
 import { createSkyAndLight } from './skyAndLight';
 import { createTownObstacles } from './spatialIndex';
 import { buildStreetFurniture } from './streetFurniture';
+import { createDistantMountains } from './distantMountains';
 import { createTraffic } from './traffic';
 import { createWeatherEffects } from './weatherEffects';
 
@@ -78,7 +79,7 @@ export async function createTownScene(container, options = {}) {
   const scene = new THREE.Scene();
   scene.fog = new THREE.Fog('#d8f1ff', 2000, 6000);
 
-  const camera = new THREE.PerspectiveCamera(CAMERA_LIMITS.fov, 1, 5, 9000);
+  const camera = new THREE.PerspectiveCamera(CAMERA_LIMITS.fov, 1, 5, 16000);
 
   /* ── 3. 동네 세우기 (단계마다 한 프레임 쉬어서 로딩 화면이 멈추지 않게) ── */
   onProgress('땅을 다지는 중', 0.2);
@@ -119,6 +120,8 @@ export async function createTownScene(container, options = {}) {
 
   const sky = createSkyAndLight(scene, { lat: LOCATION.lat, lon: LOCATION.lon, shadowMapSize: isSmallScreen ? 2048 : 4096 });
   const weather = createWeatherEffects(scene);
+  const mountains = createDistantMountains(); // 멀리 둘러싼 산 (낮은 각도로 볼 때 지평선에 보인다)
+  scene.add(mountains.group);
   const labels = createLabels(container, data, classNames);
   scene.add(labels.group);
 
@@ -390,6 +393,7 @@ export async function createTownScene(container, options = {}) {
     pedestrians.update(dt, elapsed);
 
     updateFog(weatherState.fog, skyState.skyBottom, viewDistance);
+    mountains.update(skyState.skyBottom, skyState.nightFactor);
 
     // 하늘(CSS 배경)은 0.1초마다
     skyTimer += dt;

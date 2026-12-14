@@ -161,8 +161,8 @@ function clump(radius, x, y, z, { detail = 1, stretchY = 1, stretchXZ = 1, seed 
 function createRoundFoliage() {
   return mergeAll([
     clump(2.6, 0, 7.2, 0, { seed: 1 }),
-    clump(2.0, 2.2, 6.6, 0.8, { seed: 2 }),
-    clump(2.0, -2.0, 6.8, -0.9, { seed: 3 }),
+    clump(2.0, 2.2, 6.6, 0.8, { detail: 0, seed: 2 }),
+    clump(2.0, -2.0, 6.8, -0.9, { detail: 0, seed: 3 }),
     clump(1.7, 0.6, 6.3, -2.2, { detail: 0, seed: 4 }),
     clump(1.7, -0.8, 6.2, 2.1, { detail: 0, seed: 5 }),
     clump(1.6, -1.3, 8.6, 1.0, { detail: 0, seed: 6 }),
@@ -197,7 +197,7 @@ function createConeFoliage() {
 function createCherryFoliage() {
   return mergeAll([
     clump(2.5, 0, 5.8, 0, { stretchXZ: 1.2, stretchY: 0.8, seed: 11 }),
-    clump(1.8, 2.4, 5.3, 0.7, { seed: 12 }),
+    clump(1.8, 2.4, 5.3, 0.7, { detail: 0, seed: 12 }),
     clump(1.7, -2.3, 5.4, -0.6, { detail: 0, seed: 13 }),
     clump(1.6, 0.5, 5.2, -2.4, { detail: 0, seed: 14 }),
     clump(1.6, -0.5, 5.3, 2.3, { detail: 0, seed: 15 }),
@@ -209,8 +209,8 @@ function createCherryFoliage() {
 function createGinkgoFoliage() {
   return mergeAll([
     clump(2.0, 0, 6.2, 0, { stretchY: 1.3, seed: 31 }),
-    clump(1.7, 0, 8.8, 0, { stretchY: 1.3, seed: 32 }),
-    clump(1.2, 0, 11.2, 0, { stretchY: 1.3, seed: 33 }),
+    clump(1.7, 0, 8.8, 0, { stretchY: 1.3, detail: 0, seed: 32 }),
+    clump(1.2, 0, 11.2, 0, { stretchY: 1.3, detail: 0, seed: 33 }),
     clump(1.2, 0.9, 7.2, 0.5, { detail: 0, seed: 34 }),
     clump(1.2, -0.8, 7.6, -0.6, { detail: 0, seed: 35 }),
   ]);

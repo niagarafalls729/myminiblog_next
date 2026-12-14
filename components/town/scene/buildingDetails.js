@@ -18,8 +18,9 @@ const FONT_FAMILY = '"Pretendard", "Malgun Gothic", "Apple SD Gothic Neo", "Noto
 /* ── 아파트 ── */
 const APARTMENT_MIN_HEIGHT = 18; // 이보다 낮은 주거 건물은 동 번호를 달지 않는다 (m)
 const COMPLEX_CLUSTER_DISTANCE = 70; // 단지 경계가 없을 때, 이 거리 안의 아파트끼리 한 단지로 본다 (m)
-const NUMBER_CELL = { width: 256, height: 100, columns: 4 }; // 동 번호 아틀라스 한 칸 (px)
-const NUMBER_COUNT = 80; // 101 ~ 180
+const NUMBER_CELL = { width: 192, height: 72, columns: 16 }; // 동 번호 아틀라스 한 칸 (px)
+const MAX_NUMBERS = 880; // 아틀라스에 넣을 수 있는 서로 다른 동 번호 수 (16 × 55 칸, 높이 3960px)
+const GABLE_BAND = { top: 0.15, height: 1.8 }; // 옆벽 꼭대기 색띠: 지붕 아래 몇 m 부터, 높이 (m)
 const PENTHOUSE = { length: 5.5, height: 3.4 }; // 옥탑 크기 (m)
 
 /* ── 상가 간판 ── */
@@ -166,19 +167,33 @@ function toTexture(canvas) {
  * ───────────────────────────────────────────── */
 
 /**
- * 아파트를 단지로 묶고 단지마다 101동부터 번호를 매긴 뒤, 옆벽 꼭대기 근처에 번호를 붙인다.
- * 번호 순서: 북쪽 줄부터, 같은 줄에서는 서쪽부터 (실제 단지 번호와는 다를 수 있다)
+ * 아파트 옆벽 꼭대기에 단지 색띠와 동 번호를 붙인다.
+ *  - 동 번호: GIS건물통합정보의 실제 동 번호(building.dn)가 있으면 그것을,
+ *    없으면 단지로 묶어 101동부터 차례로 매긴 번호를 쓴다 (북쪽 줄부터, 같은 줄에서는 서쪽부터)
+ *  - 색띠: 단지마다 다른 색 (buildingLooks.js 의 accentColor)
  */
 function createApartmentNumbers(apartments, obstacles) {
   const group = new THREE.Group();
   if (apartments.length === 0) return group;
 
-  groupIntoComplexes(apartments, obstacles); // entry.number 에 동 번호를 매긴다
-
-  const atlas = createNumberAtlas();
-  const buffer = createQuadBuffer();
+  groupIntoComplexes(apartments, obstacles); // entry.number 에 순서 번호를 매긴다
   for (const entry of apartments) {
-    const cell = entry.number - 101;
+    if (entry.building.dn) entry.number = entry.building.dn; // 실제 동 번호가 있으면 그것으로
+  }
+
+  // 실제로 쓰는 번호만 아틀라스에 그린다 (번호 → 칸 위치)
+  const numbers = [...new Set(apartments.map(entry => entry.number))].sort((a, b) => a - b).slice(0, MAX_NUMBERS);
+  const cellOf = new Map(numbers.map((number, index) => [number, index]));
+  const atlas = createNumberAtlas(numbers);
+  const buffer = createQuadBuffer();
+  const band = { positions: [], normals: [], colors: [], indices: [] };
+  for (const entry of apartments) {
+    const gables = getGableEdges(entry.points);
+    if (entry.accentColor) {
+      for (const edge of gables) addGableBand(band, edge, entry.height, entry.accentColor);
+    }
+    const cell = cellOf.get(entry.number);
+    if (cell === undefined) continue;
     const column = cell % NUMBER_CELL.columns;
     const row = Math.floor(cell / NUMBER_CELL.columns);
     const uv = [
@@ -187,10 +202,11 @@ function createApartmentNumbers(apartments, obstacles) {
       ((column + 1) * NUMBER_CELL.width) / atlas.width,
       1 - (row * NUMBER_CELL.height) / atlas.height,
     ];
-    for (const edge of getGableEdges(entry.points)) {
+    for (const edge of gables) {
       const width = Math.min(edge.length * 0.7, 11); // 멀리서도 보이게 크게 (실제 아파트 동 번호도 몇 m 짜리다)
       const height = (width * NUMBER_CELL.height) / NUMBER_CELL.width;
-      const top = entry.height - 1.4;
+      // 색띠가 있으면 그 아래에 번호를 단다
+      const top = entry.accentColor ? entry.height - GABLE_BAND.top - GABLE_BAND.height - 0.6 : entry.height - 1.4;
       const bottom = top - height;
       const halfWidth = width / 2;
       // 바깥에서 봤을 때 왼쪽 = 변의 끝(b) 쪽
@@ -213,12 +229,43 @@ function createApartmentNumbers(apartments, obstacles) {
     }
   }
 
+  if (band.indices.length > 0) {
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute('position', new THREE.Float32BufferAttribute(band.positions, 3));
+    geometry.setAttribute('normal', new THREE.Float32BufferAttribute(band.normals, 3));
+    geometry.setAttribute('color', new THREE.Float32BufferAttribute(band.colors, 3));
+    geometry.setIndex(band.indices);
+    const bandMesh = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8 }));
+    bandMesh.receiveShadow = true;
+    group.add(bandMesh);
+  }
+
   if (buffer.indices.length === 0) return group;
   const material = new THREE.MeshStandardMaterial({ map: toTexture(atlas), transparent: true, alphaTest: 0.35, roughness: 0.8 });
   const mesh = new THREE.Mesh(toGeometry(buffer), material);
   mesh.receiveShadow = true;
   group.add(mesh);
   return group;
+}
+
+/**
+ * 옆벽 꼭대기 색띠 한 장 (벽 폭 거의 전체, 벽에서 살짝 띄운다)
+ * 90년대 아파트는 옆벽 위쪽에 단지 색으로 띠·무늬를 칠한 경우가 많다.
+ */
+function addGableBand(band, edge, buildingHeight, color) {
+  const top = buildingHeight - GABLE_BAND.top;
+  const bottom = top - GABLE_BAND.height;
+  const halfWidth = (edge.length * 0.96) / 2;
+  const out = 0.05;
+  const left = { x: edge.midX + edge.dirX * halfWidth + edge.normalX * out, z: edge.midZ + edge.dirZ * halfWidth + edge.normalZ * out };
+  const right = { x: edge.midX - edge.dirX * halfWidth + edge.normalX * out, z: edge.midZ - edge.dirZ * halfWidth + edge.normalZ * out };
+  const start = band.positions.length / 3;
+  band.positions.push(left.x, bottom, left.z, right.x, bottom, right.z, right.x, top, right.z, left.x, top, left.z);
+  for (let i = 0; i < 4; i++) {
+    band.normals.push(edge.normalX, 0, edge.normalZ);
+    band.colors.push(color.r, color.g, color.b);
+  }
+  band.indices.push(start, start + 1, start + 2, start, start + 2, start + 3);
 }
 
 /**
@@ -263,7 +310,7 @@ function groupIntoComplexes(apartments, obstacles) {
       return rowA !== rowB ? rowA - rowB : a.center.x - b.center.x;
     });
     list.forEach((entry, i) => {
-      entry.number = 101 + (i % NUMBER_COUNT);
+      entry.number = 101 + i;
     });
     result.push(list);
   }
@@ -283,20 +330,20 @@ function getGableEdges(points) {
   });
 }
 
-// 동 번호 아틀라스: 101 ~ 180 을 한 장에 (어두운 회색 굵은 글씨, 바탕은 투명)
-function createNumberAtlas() {
-  const rows = Math.ceil(NUMBER_COUNT / NUMBER_CELL.columns);
+// 동 번호 아틀라스: 쓰는 번호들을 한 장에 (어두운 회색 굵은 글씨, 바탕은 투명)
+function createNumberAtlas(numbers) {
+  const rows = Math.max(1, Math.ceil(numbers.length / NUMBER_CELL.columns));
   const canvas = createCanvas(NUMBER_CELL.width * NUMBER_CELL.columns, NUMBER_CELL.height * rows);
   const context = canvas.getContext('2d');
   context.fillStyle = '#3d4450';
   context.textAlign = 'center';
   context.textBaseline = 'middle';
   context.font = `800 ${Math.round(NUMBER_CELL.height * 0.86)}px ${FONT_FAMILY}`;
-  for (let i = 0; i < NUMBER_COUNT; i++) {
+  numbers.forEach((number, i) => {
     const column = i % NUMBER_CELL.columns;
     const row = Math.floor(i / NUMBER_CELL.columns);
-    context.fillText(String(101 + i), (column + 0.5) * NUMBER_CELL.width, (row + 0.54) * NUMBER_CELL.height, NUMBER_CELL.width * 0.92);
-  }
+    context.fillText(String(number), (column + 0.5) * NUMBER_CELL.width, (row + 0.54) * NUMBER_CELL.height, NUMBER_CELL.width * 0.92);
+  });
   return canvas;
 }
 
@@ -343,6 +390,7 @@ function createPenthouses(apartments) {
         width: PENTHOUSE.length,
         depth,
         color: entry.wallColor.clone().offsetHSL(0, 0, -0.04),
+        capColor: entry.roofColor || new THREE.Color('#8f9296'), // 옥탑 지붕도 옥상과 같은 색 (초록 옥상이면 초록)
       });
     }
   }
@@ -353,7 +401,7 @@ function createPenthouses(apartments) {
   body.translate(0, 0.5, 0);
   const material = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.85 });
   const mesh = new THREE.InstancedMesh(body, material, placements.length);
-  const capMesh = new THREE.InstancedMesh(body, new THREE.MeshStandardMaterial({ color: '#8f9296', roughness: 0.9 }), placements.length);
+  const capMesh = new THREE.InstancedMesh(body, new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.9 }), placements.length);
   const matrix = new THREE.Matrix4();
   const quaternion = new THREE.Quaternion();
   const up = new THREE.Vector3(0, 1, 0);
@@ -368,6 +416,7 @@ function createPenthouses(apartments) {
       new THREE.Vector3(item.width + 0.5, 0.35, item.depth + 0.5)
     );
     capMesh.setMatrixAt(index, matrix);
+    capMesh.setColorAt(index, item.capColor);
   });
   for (const instanced of [mesh, capMesh]) {
     instanced.castShadow = true;

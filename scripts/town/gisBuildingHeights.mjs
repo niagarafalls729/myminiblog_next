@@ -12,7 +12,12 @@
  *  - 라이선스: CC BY → 화면 아래 출처에 "국토교통부 GIS건물통합정보"를 적는다
  *  - 좌표계: 2023-08-08 이후 배포분은 EPSG:5186 (GRS80 중부원점). .prj 파일로 확인한다.
  *
- * 결과 파일에는 높이·층수만 넣는다.
+ * 결과 파일에는 높이·층수와, 건물 모양을 구별하는 데 쓰는 값만 넣는다.
+ *  - yr: 사용승인 연도 (연식에 따라 외관 스타일을 바꾼다)
+ *  - st: 구조 (s 철골·철골철근콘크리트 / c 철근콘크리트 / m 벽돌·조적 등)
+ *  - cx: 같은 단지(같은 건물명)끼리 묶는 번호 (건물명 자체는 넣지 않고 숫자로 바꾼 값만)
+ *  - dn: 아파트 동 번호 (예: "101동" → 101)
+ * 또 OSM 에 없는 건물은 GIS 외곽선으로 새로 만들어 넣는다 (OSM 은 건물이 많이 빠져 있다).
  * 지번·고유번호(PNU)·위반건축물 여부 같은 필지 정보는 읽지도 않는다.
  *
  * 외부 패키지 없이 동작하도록 SHP/DBF 읽기와 좌표 변환을 직접 구현했다.
@@ -27,9 +32,15 @@ const DEG = Math.PI / 180;
 const FIELD = {
   height: 'A16', // 높이(m)
   floors: 'A26', // 지상층_수
-  usage: 'A9', // 건축물용도명 (확인용 로그에만 쓴다)
-  name: 'A24', // 건물명 (확인용 로그에만 쓴다)
+  usage: 'A9', // 건축물용도명 (OSM 에 없는 건물의 종류를 정할 때 쓴다)
+  name: 'A24', // 건물명 (단지 묶음 번호를 만드는 데만 쓴다. 결과 파일에는 넣지 않는다)
+  structure: 'A11', // 건축물구조명
+  approvalDate: 'A13', // 사용승인일자 (예: 1993-07-26)
+  dongName: 'A25', // 건물동명 (예: 101동)
 };
+
+// OSM 에 없는 GIS 건물을 새로 넣을 때: 이보다 작거나 낮은 건물(창고·부속건물)은 뺀다
+const ADD_MISSING = { minArea: 30, minHeight: 3, maxOsmShare: 0.25 };
 
 // OSM 건물 바닥의 이만큼 이상을 덮어야 "같은 건물"로 본다
 const MIN_OVERLAP_SHARE = 0.3;
@@ -450,6 +461,9 @@ function loadGisBuildings(sets, { project, halfSize, log }) {
         floors: values[FIELD.floors],
         usage: values[FIELD.usage] || '',
         name: values[FIELD.name] || '',
+        structure: values[FIELD.structure] || '',
+        approvalDate: values[FIELD.approvalDate] || '',
+        dongName: values[FIELD.dongName] || '',
       });
       keptInFile++;
     });
@@ -462,7 +476,80 @@ function loadGisBuildings(sets, { project, halfSize, log }) {
 }
 
 /* =============================================================
- * 6. 높이 고르기
+ * 6. 건물 모양을 구별하는 값 (연식 · 구조 · 단지 · 동 번호)
+ * ============================================================= */
+
+/** "1993-07-26" → 1993 (이상한 값이면 null) */
+function readYear(approvalDate) {
+  const year = parseInt(String(approvalDate).slice(0, 4), 10);
+  return year >= 1950 && year <= 2035 ? year : null;
+}
+
+/** 구조 이름 → s(철골 계열) / c(철근콘크리트) / m(벽돌·블록·목조 등) */
+function readStructure(structure) {
+  if (!structure) return null;
+  if (structure.includes('철골')) return 's'; // 일반철골, 경량철골, 철골철근콘크리트
+  if (structure.includes('콘크리트')) return 'c';
+  return 'm';
+}
+
+/** "101동", "제101동" → 101 (아파트처럼 세 자리 이상 번호만) */
+function readDongNumber(dongName, name) {
+  const match = `${dongName} ${name}`.match(/(\d{3,4})\s*동/);
+  return match ? parseInt(match[1], 10) : null;
+}
+
+/**
+ * 같은 단지끼리 묶는 번호: 건물명에서 동 번호·괄호를 지운 뒤 숫자로 바꾼다
+ * (예: "현대4차아파트 101동" 과 "현대4차아파트 102동" → 같은 번호)
+ * 건물명 글자는 결과 파일에 넣지 않는다.
+ */
+function readComplexId(name) {
+  const base = String(name)
+    .replace(/\(.*?\)/g, '')
+    .replace(/제?\s*\d+\s*동.*$/, '')
+    .replace(/\s+/g, '');
+  if (base.length < 2) return null;
+  let hash = 2166136261;
+  for (let i = 0; i < base.length; i++) {
+    hash ^= base.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  return (hash >>> 0) % 100000;
+}
+
+/** GIS 건물의 구별 값을 건물에 붙인다 (값이 없는 항목은 붙이지 않는다) */
+function attachLookFields(building, gisBuilding) {
+  const year = readYear(gisBuilding.approvalDate);
+  const structure = readStructure(gisBuilding.structure);
+  const complexId = readComplexId(gisBuilding.name);
+  const dong = readDongNumber(gisBuilding.dongName, gisBuilding.name);
+  if (year) building.yr = year;
+  if (structure) building.st = structure;
+  if (complexId !== null) building.cx = complexId;
+  if (dong) building.dn = dong;
+}
+
+/** 건축물용도명 → 화면에서 쓰는 건물 종류 */
+function kindFromUsage(usage) {
+  if (/공동주택|아파트|연립|다세대|단독주택|다가구|기숙사/.test(usage)) return 'home';
+  if (/교육연구|학교/.test(usage)) return 'school';
+  if (/의료/.test(usage)) return 'hospital';
+  if (/종교/.test(usage)) return 'church';
+  if (/공공용|교정|국방|방송통신/.test(usage)) return 'public';
+  if (/업무|판매|근린생활|숙박|위락|문화|운동/.test(usage)) return 'shop';
+  return 'etc';
+}
+
+/** 큰 고리(바깥 외곽선) 하나만 고른다 */
+function largestRing(rings) {
+  let best = rings[0];
+  for (const ring of rings) if (polygonArea(ring) > polygonArea(best)) best = ring;
+  return best;
+}
+
+/* =============================================================
+ * 7. 높이 고르기
  * ============================================================= */
 
 /** GIS 건물 한 채의 높이·층수를 검사해서 쓸 값을 고른다 (쓸 값이 없으면 null) */
@@ -515,7 +602,7 @@ function findBestOverlap(polygon, index) {
 }
 
 /* =============================================================
- * 7. 밖에서 부르는 함수
+ * 8. 밖에서 부르는 함수
  * ============================================================= */
 
 /**
@@ -527,7 +614,9 @@ function findBestOverlap(polygon, index) {
  *   - project:     (lat, lon) → { x, z } 시청 기준 미터 좌표
  *   - halfSize:    지도 반쪽 크기(m)
  *   - floorHeight: 층 하나 높이(m)
- * @returns 결과 통계 (콘솔 출력과 meta 기록용)
+ * @returns 결과 통계 (콘솔 출력과 meta 기록용) + missing: OSM 에 없는 GIS 건물
+ *          missing 항목: { ring: [{x, z}], k, h, lv, hs, yr?, st?, cx?, dn? }
+ *          (외곽선 자르기·정리는 build-town-data 가 한다)
  */
 export function applyGisHeights(buildings, { gisPath, project, halfSize, floorHeight, log = console.log }) {
   const folder = path.resolve(gisPath);
@@ -544,6 +633,7 @@ export function applyGisHeights(buildings, { gisPath, project, halfSize, floorHe
   const index = createGridIndex(gisBuildings, 40);
   const bySource = { gis: 0, gisFloors: 0, kept: 0 };
   const offsets = [];
+  const usedGis = new Set(); // OSM 건물과 짝지어진 GIS 건물
   let cityHall = null;
 
   for (const building of buildings) {
@@ -551,6 +641,10 @@ export function applyGisHeights(buildings, { gisPath, project, halfSize, floorHe
     for (let i = 0; i < building.p.length; i += 2) polygon.push({ x: building.p[i], z: building.p[i + 1] });
 
     const overlap = findBestOverlap(polygon, index);
+    if (overlap && overlap.share >= MIN_OVERLAP_SHARE) {
+      usedGis.add(overlap.gisBuilding);
+      attachLookFields(building, overlap.gisBuilding);
+    }
     const picked = overlap && overlap.share >= MIN_OVERLAP_SHARE ? pickGisHeight(overlap.gisBuilding, floorHeight) : null;
     if (!picked) {
       bySource.kept++;
@@ -576,6 +670,9 @@ export function applyGisHeights(buildings, { gisPath, project, halfSize, floorHe
     }
   }
 
+  const missing = findMissingBuildings(buildings, gisBuildings, usedGis, floorHeight, halfSize);
+  log(`  OSM 에 없는 GIS 건물 ${missing.length}채를 새로 넣습니다`);
+
   offsets.sort((a, b) => a - b);
   const medianOffset = offsets.length ? offsets[Math.floor(offsets.length / 2)] : null;
 
@@ -596,5 +693,50 @@ export function applyGisHeights(buildings, { gisPath, project, halfSize, floorHe
     bySource,
     medianOffset,
     cityHall,
+    missing,
   };
+}
+
+/**
+ * OSM 건물과 겹치지 않는 GIS 건물을 골라 새 건물로 만든다
+ * (OSM 건물이 GIS 건물 바닥의 maxOsmShare 이상을 덮으면 이미 있는 건물로 본다)
+ */
+function findMissingBuildings(buildings, gisBuildings, usedGis, floorHeight, halfSize) {
+  const osmPolygons = buildings.map(building => {
+    const ring = [];
+    for (let i = 0; i < building.p.length; i += 2) ring.push({ x: building.p[i], z: building.p[i + 1] });
+    return { rings: [ring], box: boundsOf(ring) };
+  });
+  const osmIndex = createGridIndex(osmPolygons, 40);
+  const missing = [];
+
+  for (const gisBuilding of gisBuildings) {
+    if (usedGis.has(gisBuilding)) continue;
+    const center = gisBuilding.center;
+    if (Math.abs(center.x) > halfSize || Math.abs(center.z) > halfSize) continue;
+    const ring = largestRing(gisBuilding.rings);
+    if (polygonArea(ring) < ADD_MISSING.minArea) continue;
+    const picked = pickGisHeight(gisBuilding, floorHeight);
+    if (!picked || picked.height < ADD_MISSING.minHeight) continue;
+
+    // OSM 건물과 얼마나 겹치는지
+    const samples = samplePointsInside(ring);
+    const candidates = osmIndex.query(boundsOf(ring));
+    let covered = 0;
+    for (const point of samples) {
+      if (candidates.some(candidate => isPointInGisBuilding(point.x, point.z, candidate))) covered++;
+    }
+    if (covered / samples.length > ADD_MISSING.maxOsmShare) continue;
+
+    const building = {
+      ring,
+      k: kindFromUsage(gisBuilding.usage),
+      h: Math.round(picked.height * 10) / 10,
+      lv: picked.floors,
+      hs: picked.source,
+    };
+    attachLookFields(building, gisBuilding);
+    missing.push(building);
+  }
+  return missing;
 }
