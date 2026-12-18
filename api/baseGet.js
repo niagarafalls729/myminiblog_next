@@ -83,15 +83,23 @@ export async function axiosGet(restUrl, payload = {}) {
     throw error;
   }
 }
-export async function savePost(restUrl, payload = {}) {
+// loginToken: 로그인 토큰 (redux user.token)
+//  - 넘기면 "Authorization: Bearer 토큰" 헤더를 붙인다. → 서버가 이 토큰으로 작성자를 정한다.
+//  - 비회원이거나 토큰이 필요 없는 요청은 넘기지 않는다.
+export async function savePost(restUrl, payload = {}, loginToken = '') {
   if (restUrl.indexOf('/') === 0) {
     restUrl = restUrl.substr(1);
   }
   const url = joinUrl(BASE_API_URL, restUrl);
 
+  const headers = { 'Content-Type': 'application/json' };
+  if (loginToken) {
+    headers.Authorization = `Bearer ${loginToken}`;
+  }
+
   try {
     const response = await axios.post(url, JSON.stringify(payload), {
-      headers: { 'Content-Type': 'application/json' },
+      headers,
     });
     console.log('Response data:', response.data);
     return response.data;
@@ -110,7 +118,7 @@ export async function getPost(restUrl, payload = {}) {
     const response = await axios.post(url, JSON.stringify(payload), {
       headers: { 'Content-Type': 'application/json' },
     });
-    console.log('Response data:', JSON.stringify(response.data));
+    // ※ 로그인 응답에는 로그인 토큰이 들어 있어서 응답 내용을 콘솔에 찍지 않는다.
     if (response.data[0] != null) {
       return response.data[0];
     }

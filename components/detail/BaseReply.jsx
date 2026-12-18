@@ -1,15 +1,11 @@
 import { useState, useRef } from 'react';
 import React from 'react';
 import styles from './detail.module.css';
-import { useAppSelector } from '@/redux/hooks';
 import Link from 'next/link';
-import dayjs from 'dayjs';
 
 const BaseReply = ({ arrFrom, onReplyC, useUrl, index }) => {
   const [openReply, setOpenReply] = useState(true);
   const isContents = useRef('');
-  const userStatus = useAppSelector(state => state.user.status);
-  const userId = useAppSelector(state => state.user.id);
 
   const handleClick = () => {
     setOpenReply(!openReply);
@@ -24,10 +20,11 @@ const BaseReply = ({ arrFrom, onReplyC, useUrl, index }) => {
       return;
     }
 
+    // ※ 작성자(id)와 회원 여부(member_create)는 보내지 않는다.
+    //   서버가 로그인 토큰으로 정한다. (회원: 계정 아이디 / 비회원: '익명XXXX')
+    //   로그인 토큰은 onReplyC 를 넘겨준 페이지에서 savePost 로 같이 보낸다.
     const createForm = {
       contents,
-      id: userStatus ? userId : '익명' + dayjs().format('mmss'),
-      member_create: userStatus ? 'Y' : 'N',
       guestbook_fk: index,
     };
 

@@ -8,6 +8,10 @@ const LOGGED_OUT_USER = {
   id: '',
   status: false,
   email: '',
+  // 로그인 때 서버가 내려준 토큰
+  //  - 글·댓글을 등록할 때 "Authorization: Bearer 토큰" 헤더로 보낸다. (api/baseGet.js savePost)
+  //  - 서버는 이 토큰으로 작성자를 정한다. 화면이 보내는 id 는 믿지 않는다.
+  token: '',
 };
 
 // 예전에 따로 저장하던 localStorage 키 (지금은 쓰지 않아서 로그인·로그아웃 때 지운다)
@@ -27,6 +31,10 @@ const userSlice = createSlice({
       state.status = true;
       state.email = action.payload.email;
       state.id = action.payload.id;
+      // 토큰을 넘기지 않으면(예: 이메일만 바꿀 때) 원래 토큰을 그대로 둔다.
+      if (action.payload.token !== undefined) {
+        state.token = action.payload.token;
+      }
       removeLegacyUserStorage();
     },
     logout: () => {

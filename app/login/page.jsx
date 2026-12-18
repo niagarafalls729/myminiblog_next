@@ -175,6 +175,8 @@ function LoginForm({ onSwitch }) {
             id: rtn.id,
             email: rtn.email,
             status: rtn.status,
+            // 글·댓글 등록 때 서버가 작성자를 확인하는 로그인 토큰
+            token: rtn.token || '',
           })
         );
         Swal.fire(rtn.message);

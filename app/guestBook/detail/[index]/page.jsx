@@ -4,11 +4,14 @@ import { useState, useEffect } from 'react';
 import BaseDetail from '@/components/detail/BaseDetail';
 import BaseReply from '@/components/detail/BaseReply';
 import { axiosGet, savePost } from '@/api/baseGet';
+import useLoginToken, { LOGIN_EXPIRED_CODE } from '@/hooks/useLoginToken';
 import { useRouter, usePathname, useParams } from 'next/navigation';
 import Swal from 'sweetalert2';
 
 // ※ React 컴포넌트 이름은 대문자로 시작해야 Hook 규칙 검사가 제대로 동작한다.
 export default function GuestBookDetail() {
+  // 로그인 토큰 (댓글 등록 때 헤더로 보내서 서버가 작성자를 정한다)
+  const { loginToken, needsRelogin, handleLoginExpired } = useLoginToken();
   const [detailform, setDetailform] = useState(null);
   const [arrFrom, setArrFrom] = useState([]);
   const params = useParams();
@@ -126,8 +129,25 @@ export default function GuestBookDetail() {
   const replyCreate = async e => {
     e.guestbook_fk = params.index;
 
+    // 로그인 상태인데 토큰이 없으면(토큰 기능 전에 로그인해 둔 경우) 다시 로그인하게 한다.
+    if (needsRelogin) {
+      handleLoginExpired();
+      return false;
+    }
+
     try {
-      const rtn = await savePost('guestBook/reply', e);
+      // 회원이면 로그인 토큰을 헤더로 보낸다. → 서버가 작성자를 정한다. (비회원은 '익명XXXX')
+      const rtn = await savePost('guestBook/reply', e, loginToken);
+
+      // 로그인 토큰이 만료됐거나 잘못됨 → 로그아웃 (쓴 댓글은 입력칸에 그대로 남는다)
+      if (rtn.code === LOGIN_EXPIRED_CODE) {
+        handleLoginExpired();
+        return false;
+      }
+      if (rtn.code !== '0000') {
+        Swal.fire(rtn.message || '댓글 생성에 실패했습니다.');
+        return false;
+      }
       Swal.fire(rtn.message);
 
       // 댓글 목록만 다시 가져오기
