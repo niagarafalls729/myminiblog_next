@@ -1,0 +1,210 @@
+/* ───────── 화면 전체를 덮는 투명한 층 ─────────
+ * 본문보다는 위, 상단 메뉴(PC 50 / 모바일 20)와 거기서 펼쳐지는 창보다는 아래에 둔다.
+ * pointer-events: none 이라 클릭·스크롤은 그대로 아래 화면으로 통과한다.
+ */
+.layer {
+  position: fixed;
+  inset: 0;
+  z-index: 15;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* ───────── 장식 하나 (위치 + 큰 움직임) ─────────
+ * --left, --seconds 같은 값은 SeasonParticles.jsx 가 장식마다 다르게 넣어 준다.
+ */
+.particle {
+  position: absolute;
+  top: 0;
+  left: var(--left);
+  opacity: var(--opacity);
+  animation-duration: var(--seconds);
+  animation-delay: var(--delay);
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+
+/* 위에서 아래로 떨어진다 (눈, 꽃잎, 낙엽) */
+.fall {
+  animation-name: seasonFall;
+}
+
+@keyframes seasonFall {
+  from {
+    transform: translate3d(0, -12vh, 0);
+  }
+  to {
+    transform: translate3d(var(--drift), 112vh, 0);
+  }
+}
+
+/* 아래에서 위로 떠오른다 (하트, 풍선, 연등, 물방울) */
+.rise {
+  animation-name: seasonRise;
+}
+
+@keyframes seasonRise {
+  from {
+    transform: translate3d(0, 112vh, 0);
+  }
+  to {
+    transform: translate3d(var(--drift), -12vh, 0);
+  }
+}
+
+/* 빠르게 비스듬히 내린다 (비) */
+.rain {
+  animation-name: seasonRain;
+}
+
+@keyframes seasonRain {
+  from {
+    transform: translate3d(0, -12vh, 0);
+  }
+  to {
+    transform: translate3d(-9vh, 112vh, 0);
+  }
+}
+
+/* 제자리에서 반짝인다 (별, 불꽃놀이) */
+.twinkle {
+  top: var(--top);
+  animation-name: seasonTwinkle;
+  animation-timing-function: ease-in-out;
+}
+
+@keyframes seasonTwinkle {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  50% {
+    opacity: var(--opacity);
+    transform: scale(1);
+  }
+}
+
+/* 제자리 근처를 떠다니며 깜빡인다 (반딧불이) */
+.float {
+  top: var(--top);
+  animation-name: seasonFloat;
+  animation-timing-function: ease-in-out;
+}
+
+@keyframes seasonFloat {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0);
+  }
+  25% {
+    opacity: var(--opacity);
+  }
+  50% {
+    transform: translate3d(calc(var(--drift) * 0.3), -5vh, 0);
+  }
+  75% {
+    opacity: var(--opacity);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(calc(var(--drift) * 0.6), 2vh, 0);
+  }
+}
+
+/* ───────── 장식의 모양 (작은 움직임: 좌우로 살랑살랑) ───────── */
+.shape {
+  display: block;
+  animation: seasonSway var(--sway-seconds) ease-in-out infinite alternate;
+}
+
+@keyframes seasonSway {
+  from {
+    transform: translateX(-12px) rotate(calc(var(--spin) * -0.3));
+  }
+  to {
+    transform: translateX(12px) rotate(var(--spin));
+  }
+}
+
+/* 제자리에서 움직이는 장식과 비는 살랑거리지 않는다 */
+.twinkle .shape,
+.float .shape,
+.rain .shape {
+  animation: none;
+}
+
+/* 글자·이모지 */
+.text {
+  font-size: var(--size);
+  line-height: 1;
+  white-space: nowrap;
+  user-select: none;
+}
+
+/* 눈 색: 밝은 화면에서는 흰 배경에 묻히지 않게 옅은 하늘색, 어두운 화면에서는 흰색 */
+.tintSnow {
+  color: #9fc3e8;
+}
+
+:global([data-theme='dark']) .tintSnow {
+  color: #ffffff;
+}
+
+/* 지금 테마의 강조색 (한글 자모, 코드 글자) */
+.tintBrand {
+  color: var(--brand);
+  font-family: 'Consolas', 'D2Coding', 'Menlo', monospace;
+  font-weight: 700;
+}
+
+/* 빗줄기: 아래로 갈수록 진해지는 가는 선 */
+.drop {
+  width: 1.5px;
+  height: var(--size);
+  border-radius: 2px;
+  background: linear-gradient(to bottom, transparent, rgba(96, 150, 205, 0.8));
+  transform: rotate(4.5deg); /* 내리는 방향(왼쪽 아래)에 맞춰 살짝 기울인다 */
+}
+
+:global([data-theme='dark']) .drop {
+  background: linear-gradient(to bottom, transparent, rgba(190, 220, 255, 0.75));
+}
+
+/* 반딧불이: 빛나는 연두색 점 */
+.glow {
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  background: #a8c400;
+  box-shadow: 0 0 8px 3px rgba(178, 206, 20, 0.65);
+}
+
+:global([data-theme='dark']) .glow {
+  background: #ecff9a;
+  box-shadow: 0 0 10px 4px rgba(220, 255, 110, 0.75);
+}
+
+/* 물방울: 테마 색 테두리의 투명한 동그라미 */
+.bubble {
+  width: var(--size);
+  height: var(--size);
+  border: 1.5px solid rgba(var(--brand-rgb), 0.55);
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.75), rgba(var(--brand-rgb), 0.1) 60%);
+}
+
+/* 휴대폰에서는 화면이 좁으니 장식을 절반만 보여 준다 */
+@media (max-width: 768px) {
+  .particle:nth-child(2n) {
+    display: none;
+  }
+}
+
+/* 운영체제에서 "움직임 줄이기" 를 켠 방문자에게는 보여 주지 않는다 */
+@media (prefers-reduced-motion: reduce) {
+  .layer {
+    display: none;
+  }
+}

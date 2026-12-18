@@ -19,6 +19,8 @@ import { toggleDarkAndLight } from '@/redux/features/darkSlice';
 import { logout } from '@/redux/features/userSlice';
 import { useAppDispatch, useAppSelector } from '@/redux/hooks';
 import Typed from '@/components/typed/index';
+// 시즌 테마 고르기 버튼 (다크모드 버튼 옆에 둔다)
+import SeasonThemeButton from '@/components/seasonTheme/SeasonThemeButton';
 import dayjs from 'dayjs';
 
 // "놀이터" 메뉴에 묶어 보여 줄 페이지 (이력서·포트폴리오와 상관없는 재미용 페이지)
@@ -181,24 +183,28 @@ const Pc = () => {
               </ul>
             </div>
             <div className={`nav-elements`}>
-              <button
-                style={{ display: 'none' }}
-                id="dark"
-                onClick={() => dispatch(toggleDarkAndLight())}
-              ></button>
-              <label htmlFor="dark" className="theme-toggle">
-                {darkV ? (
-                  <FontAwesomeIcon
-                    icon={faSun}
-                    className="theme-icon sun-icon active"
-                  />
-                ) : (
-                  <FontAwesomeIcon
-                    icon={faMoon}
-                    className="theme-icon moon-icon active"
-                  />
-                )}
-              </label>
+              {/* 오른쪽 도구 모음: 시즌 테마 고르기 + 다크모드 */}
+              <div className="nav-tools">
+                <SeasonThemeButton align="right" />
+                <button
+                  style={{ display: 'none' }}
+                  id="dark"
+                  onClick={() => dispatch(toggleDarkAndLight())}
+                ></button>
+                <label htmlFor="dark" className="theme-toggle">
+                  {darkV ? (
+                    <FontAwesomeIcon
+                      icon={faSun}
+                      className="theme-icon sun-icon active"
+                    />
+                  ) : (
+                    <FontAwesomeIcon
+                      icon={faMoon}
+                      className="theme-icon moon-icon active"
+                    />
+                  )}
+                </label>
+              </div>
             </div>
           </div>
         </nav>
@@ -237,7 +243,8 @@ const Mo = props => {
   return (
     <>
       <div className="mo_display">
-        <div className="logo" style={{ zIndex: 25 }}>
+        {/* 왼쪽 도구 모음: 다크모드 + 시즌 테마 고르기 */}
+        <div className="logo nav-tools" style={{ zIndex: 25 }}>
           <button
             style={{ display: 'none' }}
             id="dark"
@@ -256,6 +263,7 @@ const Mo = props => {
               />
             )}
           </label>
+          <SeasonThemeButton align="left" />
         </div>
         <div style={{ zIndex: 25 }}>
           <Link href="/">

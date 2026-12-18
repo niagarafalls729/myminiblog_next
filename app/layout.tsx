@@ -6,6 +6,8 @@ import '@fortawesome/fontawesome-svg-core/styles.css';
 import { Providers } from '@/redux/provider';
 // Ctrl+K 터미널 모드 (모든 페이지에서 사용)
 import TerminalMode from '@/components/terminal/TerminalMode';
+// 시즌 테마: 날짜에 따라 강조색·장식을 자동으로 바꾼다 (테마 목록은 components/seasonTheme/themeList.js)
+import { SeasonThemeProvider } from '@/components/seasonTheme/SeasonThemeProvider';
 // 에디터 스타일 (예전 react-quill 은 React 19 미지원이라 react-quill-new 로 교체)
 import 'react-quill-new/dist/quill.snow.css';
 
@@ -28,12 +30,14 @@ export default function RootLayout({ children }: any) {
       />
       <body>
         <Providers>
-          <div className="wrap">
-            <Navigation />
-            <div className="content-wrap">{children}</div>
-          </div>
-          <UseFooter />
-          <TerminalMode />
+          <SeasonThemeProvider>
+            <div className="wrap">
+              <Navigation />
+              <div className="content-wrap">{children}</div>
+            </div>
+            <UseFooter />
+            <TerminalMode />
+          </SeasonThemeProvider>
         </Providers>
       </body>
     </html>

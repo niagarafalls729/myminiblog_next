@@ -35,7 +35,7 @@
   height: 460px;
   top: -80px;
   right: 8%;
-  background: #f472b6;
+  background: var(--brand-point);
 }
 
 .blobViolet {
@@ -43,7 +43,7 @@
   height: 400px;
   bottom: -120px;
   right: 32%;
-  background: #a78bfa;
+  background: var(--brand-point-2);
   animation-delay: -6s;
 }
 
@@ -146,9 +146,9 @@
   color: var(--color-text-primary);
 }
 
-/* 이름: 핑크 → 보라 그라데이션 글자 (천천히 색이 흐른다) */
+/* 이름: 테마 색 그라데이션 글자 (기본은 핑크 → 보라, 천천히 색이 흐른다) */
 .nameGradient {
-  background: linear-gradient(90deg, #ec4899, #8b5cf6, #ec4899);
+  background: linear-gradient(90deg, rgb(var(--brand-rgb)), rgb(var(--brand-2-rgb)), rgb(var(--brand-rgb)));
   background-size: 200% auto;
   -webkit-background-clip: text;
   background-clip: text;
@@ -162,10 +162,10 @@
   }
 }
 
-/* 이름 뒤 핫핑크 점 (기존 디자인 유지) */
+/* 이름 뒤 포인트 색 점 (기본은 핫핑크, 시즌 테마에 따라 색이 바뀐다) */
 .pin_point {
   margin-left: 2px;
-  color: hotpink;
+  color: var(--brand-point);
 }
 
 /* 타이핑 문구 줄 */
@@ -503,8 +503,8 @@
   padding: 44px;
   border-radius: var(--radius-lg);
   background:
-    radial-gradient(circle at 0% 0%, rgba(236, 72, 153, 0.18), transparent 50%),
-    radial-gradient(circle at 100% 100%, rgba(139, 92, 246, 0.18), transparent 50%),
+    radial-gradient(circle at 0% 0%, rgba(var(--brand-rgb), 0.18), transparent 50%),
+    radial-gradient(circle at 100% 100%, rgba(var(--brand-2-rgb), 0.18), transparent 50%),
     var(--color-surface);
   border: 1px solid var(--color-border);
 }

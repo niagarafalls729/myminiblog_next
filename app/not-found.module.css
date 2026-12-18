@@ -27,7 +27,7 @@
 }
 
 .dot {
-  color: hotpink;
+  color: var(--brand-point);
 }
 
 .desc {

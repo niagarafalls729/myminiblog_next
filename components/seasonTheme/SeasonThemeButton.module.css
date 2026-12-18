@@ -1,0 +1,244 @@
+/* 버튼 + 펼쳐지는 창을 감싸는 틀 (창 위치의 기준점) */
+.wrapper {
+  position: relative;
+  display: inline-flex;
+}
+
+/* ───────── 여닫는 버튼 ─────────
+ * 옆에 있는 다크모드 버튼(nav.css 의 .theme-toggle)과 같은 크기·모양으로 맞춘다.
+ */
+.toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    transform 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.toggle:hover {
+  transform: rotate(-12deg) scale(1.06);
+  border-color: var(--brand);
+}
+
+.toggle:active {
+  transform: scale(0.95);
+}
+
+.toggle:focus-visible,
+.action:focus-visible,
+.chip:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+/* ───────── 펼쳐지는 창 ───────── */
+.panel {
+  position: absolute;
+  top: calc(100% + 10px);
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: min(360px, calc(100vw - 48px));
+  max-height: min(72vh, 600px);
+  padding: 14px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-lg);
+  color: var(--color-text-primary);
+  text-align: left;
+  animation: panelOpen 0.16s ease;
+}
+
+@keyframes panelOpen {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* PC: 버튼이 화면 오른쪽 끝에 있으므로 창의 오른쪽을 버튼에 맞춘다 */
+.panelRight {
+  right: 0;
+}
+
+/* 모바일: 버튼이 화면 왼쪽에 있으므로 창의 왼쪽을 버튼 줄의 시작에 맞춘다 */
+.panelLeft {
+  left: -50px;
+}
+
+/* ───────── 지금 테마 안내 ───────── */
+.current {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--brand-soft);
+}
+
+.currentEmoji {
+  font-size: 28px;
+  line-height: 1;
+}
+
+.currentLabel {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--brand);
+}
+
+.currentHint {
+  margin: 2px 0 0;
+  font-size: 0.78rem;
+  font-weight: 400;
+  color: var(--color-text-secondary);
+}
+
+/* ───────── 자동 / 장식 버튼 ───────── */
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.action {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 8px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  font-size: 0.88rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.action:hover {
+  border-color: var(--brand);
+}
+
+/* 켜져 있는 상태 */
+.actionOn {
+  border-color: var(--brand);
+  background: var(--brand-soft);
+}
+
+.actionSub {
+  font-size: 0.74rem;
+  font-weight: 400;
+  color: var(--color-text-secondary);
+  word-break: keep-all;
+}
+
+/* ───────── 테마 목록 ───────── */
+.groups {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 0; /* 창 높이를 넘으면 이 부분만 스크롤되게 한다 */
+  padding-right: 4px;
+  overflow-y: auto;
+}
+
+.groupTitle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 8px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--color-text-secondary);
+}
+
+.groupCount {
+  padding: 1px 7px;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-variant);
+  font-size: 0.7rem;
+  font-weight: 500;
+}
+
+.grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* 테마 하나 (알약 모양 버튼) */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  font-size: 0.82rem;
+  font-weight: 500;
+  line-height: 1.2;
+  cursor: pointer;
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease,
+    transform 0.15s ease;
+}
+
+.chip:hover {
+  border-color: var(--brand);
+  transform: translateY(-1px);
+}
+
+/* 지금 적용된 테마 */
+.chipOn {
+  border-color: var(--brand);
+  background: var(--brand-soft);
+  color: var(--brand);
+  font-weight: 700;
+}
+
+.chipLabel {
+  word-break: keep-all;
+}
+
+/* 테마 색 미리보기 점 */
+.swatch {
+  flex-shrink: 0;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+/* "오늘" 표시 (자동일 때 적용되는 테마) */
+.todayBadge {
+  padding: 1px 6px;
+  border-radius: var(--radius-pill);
+  background: var(--gradient-brand);
+  color: var(--color-on-brand);
+  font-size: 0.66rem;
+  font-weight: 700;
+}

@@ -43,9 +43,9 @@ body {
   text-decoration: none;
 }
 
-/* 로고의 핑크 점 (홈 화면 포인트와 같은 색) */
+/* 로고의 포인트 색 점 (시즌 테마에 따라 색이 바뀐다) */
 .logo-dot {
-  color: hotpink;
+  color: var(--brand-point);
 }
 
 .navbar {
@@ -233,6 +233,13 @@ body {
   height: auto;
 }
 
+/* 시즌 테마 고르기 버튼과 다크모드 버튼을 나란히 놓는 틀 */
+.nav-tools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
 /* 다크모드 토글 버튼 (해/달 아이콘) */
 .theme-toggle {
   position: relative;
@@ -319,8 +326,13 @@ body {
     height: 40px;
   }
 
-  /* 홈 아이콘 중앙 정렬 */
+  /* 홈 아이콘 중앙 정렬
+     왼쪽(다크모드·테마 버튼)과 오른쪽(메뉴 버튼)의 너비가 달라도
+     항상 화면 한가운데에 오도록 위치를 직접 잡는다. */
   .mo_display > div:nth-child(2) {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
     display: flex;
     align-items: center;
     justify-content: center;

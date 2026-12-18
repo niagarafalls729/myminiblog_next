@@ -21,7 +21,7 @@
   left: 9px;
   width: 2px;
   border-radius: 2px;
-  background: linear-gradient(180deg, hotpink 0%, #8b5cf6 70%, transparent 100%);
+  background: linear-gradient(180deg, var(--brand-point) 0%, var(--brand-point-2) 70%, transparent 100%);
 }
 
 /* 회사 하나 */
@@ -44,7 +44,7 @@
   width: 20px;
   height: 20px;
   border-radius: 50%;
-  background: hotpink;
+  background: var(--brand-point);
   box-shadow:
     0 0 0 5px var(--color-background),
     0 0 0 7px rgba(255, 105, 180, 0.35);
@@ -107,12 +107,12 @@
   right: 28px;
   height: 3px;
   border-radius: 0 0 3px 3px;
-  background: linear-gradient(90deg, hotpink, red);
+  background: linear-gradient(90deg, var(--brand-point), var(--brand-point-2));
 }
 
 .projectCard:hover {
   transform: translateY(-4px);
-  border-color: rgba(236, 72, 153, 0.45);
+  border-color: rgba(var(--brand-rgb), 0.45);
   box-shadow: var(--shadow-lg);
 }
 
@@ -124,7 +124,7 @@
   width: 12px;
   height: 12px;
   border-radius: 50%;
-  border: 2px solid #8b5cf6;
+  border: 2px solid var(--brand-point-2);
   background: var(--color-background);
 }
 
@@ -170,7 +170,7 @@
   flex-shrink: 0;
   width: 250px;
   padding: 16px 20px;
-  border: 1px solid rgba(236, 72, 153, 0.18);
+  border: 1px solid rgba(var(--brand-rgb), 0.18);
   border-radius: var(--radius-md);
   background: var(--brand-soft);
   text-align: left;
@@ -221,7 +221,7 @@
 }
 
 .list > li::marker {
-  color: hotpink;
+  color: var(--brand-point);
 }
 
 /* 성과 아래 세부 내용 (- 표시) */

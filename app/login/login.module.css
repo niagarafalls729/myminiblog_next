@@ -31,7 +31,7 @@
   left: 10%;
   width: 320px;
   height: 320px;
-  background: #ec4899;
+  background: rgb(var(--brand-rgb));
 }
 
 .glowViolet {
@@ -39,7 +39,7 @@
   bottom: 14%;
   width: 360px;
   height: 360px;
-  background: #8b5cf6;
+  background: rgb(var(--brand-2-rgb));
 }
 
 [data-theme='dark'] .glow {
@@ -365,7 +365,7 @@
   font-size: 1rem;
   font-weight: 700;
   cursor: pointer;
-  box-shadow: 0 10px 24px rgba(219, 39, 119, 0.25);
+  box-shadow: 0 10px 24px rgba(var(--brand-rgb), 0.25);
   transition:
     transform 0.2s ease,
     box-shadow 0.2s ease,
@@ -374,7 +374,7 @@
 
 .submit:hover:not(:disabled) {
   transform: translateY(-2px);
-  box-shadow: 0 14px 28px rgba(219, 39, 119, 0.32);
+  box-shadow: 0 14px 28px rgba(var(--brand-rgb), 0.32);
 }
 
 .submit:disabled {

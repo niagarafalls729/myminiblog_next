@@ -6,10 +6,11 @@
   z-index: 1000;
   width: 52px;
   height: 52px;
-  border: 1px solid rgba(244, 114, 182, 0.4);
+  /* 테두리·글자색은 시즌 테마의 포인트 색을 따른다 (터미널 창 안쪽 색은 테마와 상관없이 그대로) */
+  border: 1px solid rgba(var(--brand-rgb), 0.4);
   border-radius: 14px;
   background: #1e1b2e;
-  color: #f472b6;
+  color: var(--brand-point);
   font-family: 'Consolas', 'D2Coding', 'Menlo', monospace;
   font-size: 1rem;
   font-weight: 700;
@@ -22,7 +23,7 @@
 
 .openButton:hover {
   transform: translateY(-3px);
-  box-shadow: 0 12px 28px rgba(236, 72, 153, 0.35);
+  box-shadow: 0 12px 28px rgba(var(--brand-rgb), 0.35);
 }
 
 /* ───────── 뒤 배경 ───────── */

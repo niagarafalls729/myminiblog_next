@@ -28,12 +28,12 @@
 .primary {
   background: var(--gradient-brand);
   color: var(--color-on-brand);
-  box-shadow: 0 6px 18px rgba(236, 72, 153, 0.25);
+  box-shadow: 0 6px 18px rgba(var(--brand-rgb), 0.25);
 }
 
 .primary:hover:not(:disabled) {
   transform: translateY(-1px);
-  box-shadow: 0 10px 24px rgba(236, 72, 153, 0.33);
+  box-shadow: 0 10px 24px rgba(var(--brand-rgb), 0.33);
 }
 
 .primary:active:not(:disabled) {

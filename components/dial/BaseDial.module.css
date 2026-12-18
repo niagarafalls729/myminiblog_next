@@ -17,7 +17,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 8px 22px rgba(236, 72, 153, 0.35);
+  box-shadow: 0 8px 22px rgba(var(--brand-rgb), 0.35);
   transition:
     transform 0.2s ease,
     box-shadow 0.2s ease;
@@ -26,7 +26,7 @@
 
 .speed-dial-button:hover {
   transform: translateY(-3px);
-  box-shadow: 0 12px 28px rgba(236, 72, 153, 0.45);
+  box-shadow: 0 12px 28px rgba(var(--brand-rgb), 0.45);
 }
 
 .speed-dial-button:active {

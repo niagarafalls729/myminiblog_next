@@ -4,6 +4,7 @@ import darkSlice from './features/darkSlice';
 import counterReducerJS from './features/counterSliceJS';
 import userSlice from './features/userSlice';
 import weatherSlice from './features/weatherSlice';
+import seasonThemeSlice from './features/seasonThemeSlice';
 
 import { persistReducer } from 'redux-persist';
 // import storage from 'redux-persist/lib/storage';
@@ -14,13 +15,14 @@ const reducers = combineReducers({
   user: userSlice,
   darkAndLight: darkSlice,
   weather: weatherSlice,
+  seasonTheme: seasonThemeSlice, // 시즌 테마 (자동 / 직접 고른 테마, 장식 켜기·끄기)
 });
 
 const persistConfig = {
   key: 'root',
   //로컬스토리지를 사용할 것이기때문에 storage를 적어주었다
   storage,
-  whitelist: ['user', 'counter', 'darkAndLight', 'weather'],
+  whitelist: ['user', 'counter', 'darkAndLight', 'weather', 'seasonTheme'],
 };
 
 const persistedReducer = persistReducer(persistConfig, reducers);

@@ -33,9 +33,9 @@
   color: var(--color-text-primary);
 }
 
-/* 제목 끝 핑크 점 (홈 화면 포인트와 같은 색) */
+/* 제목 끝 포인트 색 점 (시즌 테마에 따라 색이 바뀐다) */
 .dot {
-  color: hotpink;
+  color: var(--brand-point);
 }
 
 /* 제목 아래 설명 */

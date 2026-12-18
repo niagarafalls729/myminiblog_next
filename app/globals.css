@@ -59,6 +59,18 @@
   --brand-soft: rgba(236, 72, 153, 0.1); /* 강조색 옅은 배경 (hover, 배지) */
   --gradient-brand: linear-gradient(135deg, #ec4899 0%, #8b5cf6 100%);
   --color-on-brand: #ffffff; /* 그라데이션 위 글자색 */
+  --brand-point: hotpink; /* 장식용 포인트 색 (로고 점, 타임라인 점) */
+  --brand-point-2: #8b5cf6; /* 장식용 보조 포인트 색 */
+  /* 투명도를 섞어 쓰는 곳(그림자, 옅은 테두리)용 숫자 값 → rgba(var(--brand-rgb), 0.28) 처럼 쓴다 */
+  --brand-rgb: 236, 72, 153;
+  --brand-2-rgb: 139, 92, 246;
+  /*
+   * ※ 시즌 테마
+   *   위의 --brand ~ --brand-2-rgb 는 "기본 핑크" 테마의 값이다.
+   *   실제 화면에서는 날짜에 맞는 시즌 테마가 <body> 에 같은 이름의 변수를 덮어쓴다.
+   *   (components/seasonTheme/themeColors.js 의 buildThemeCssVariables)
+   *   그래서 색을 쓸 때는 #ec4899 같은 값을 직접 적지 말고 꼭 이 변수들을 써야 테마가 함께 바뀐다.
+   */
 
   /* 반투명 헤더 배경 */
   --color-surface-glass: rgba(255, 255, 255, 0.78);
@@ -276,7 +288,7 @@ div {
   font-size: 0.95rem;
   font-weight: 700;
   text-decoration: none;
-  box-shadow: 0 6px 18px rgba(236, 72, 153, 0.28);
+  box-shadow: 0 6px 18px rgba(var(--brand-rgb), 0.28);
   transition:
     transform 0.2s ease,
     box-shadow 0.2s ease;
@@ -284,7 +296,7 @@ div {
 
 .btn-brand:hover {
   transform: translateY(-2px);
-  box-shadow: 0 10px 24px rgba(236, 72, 153, 0.36);
+  box-shadow: 0 10px 24px rgba(var(--brand-rgb), 0.36);
   color: var(--color-on-brand);
 }
 
