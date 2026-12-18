@@ -98,8 +98,10 @@ const BasicEditor = forwardRef(({ style, value }, parent_ref) => {
 
             try {
               const result = await saveBlob('/img', formData);
+              // 커서 위치에 넣는다 (커서가 없으면 글 맨 끝)
               const range = editor.getSelection();
-              editor.insertEmbed(range.index, 'image', result.url);
+              const insertIndex = range ? range.index : editor.getLength();
+              editor.insertEmbed(insertIndex, 'image', result.url);
             } catch (error) {
               console.log('붙여넣기 실패:', error);
               showUploadFailMessage();
@@ -114,7 +116,13 @@ const BasicEditor = forwardRef(({ style, value }, parent_ref) => {
         const textData = e.clipboardData.getData('text/plain');
         if (textData) {
           const range = editor.getSelection();
-          editor.insertText(range.index, textData);
+          const insertIndex = range ? range.index : editor.getLength();
+          // 글자를 드래그로 선택한 채 붙여넣으면 선택한 글자를 먼저 지운다 (일반 붙여넣기와 같게)
+          if (range && range.length > 0) {
+            editor.deleteText(range.index, range.length);
+          }
+          editor.insertText(insertIndex, textData);
+          editor.setSelection(insertIndex + textData.length, 0);
         }
       }
     };
@@ -164,10 +172,11 @@ const BasicEditor = forwardRef(({ style, value }, parent_ref) => {
           // editor.root.innerHTML =
           //   editor.root.innerHTML + `<img src=${IMG_URL} /><br/>`; // 현재 있는 내용들 뒤에 써줘야한다.
 
-          // 2. 현재 에디터 커서 위치값을 가져온다
+          // 2. 현재 에디터 커서 위치값을 가져온다 (커서가 없으면 글 맨 끝)
           const range = editor.getSelection();
-          // 가져온 위치에 이미지를 삽입한다
-          editor.insertEmbed(range, 'image', IMG_URL);
+          const insertIndex = range ? range.index : editor.getLength();
+          // 가져온 위치에 이미지를 삽입한다 (예전에는 위치 숫자 대신 range 객체를 넘겨서 엉뚱한 곳에 들어갔다)
+          editor.insertEmbed(insertIndex, 'image', IMG_URL);
         }
       } catch (error) {
         console.log('실패했어요ㅠ');

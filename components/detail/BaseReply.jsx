@@ -15,15 +15,27 @@ const BaseReply = ({ arrFrom, onReplyC, useUrl, index }) => {
     setOpenReply(!openReply);
   };
 
-  const save_reply = () => {
+  const save_reply = async () => {
+    const contents = isContents.current.value.trim();
+
+    // 빈 댓글은 보내지 않는다
+    if (!contents) {
+      isContents.current.focus();
+      return;
+    }
+
     const createForm = {
-      contents: isContents.current.value,
+      contents,
       id: userStatus ? userId : '익명' + dayjs().format('mmss'),
       member_create: userStatus ? 'Y' : 'N',
       guestbook_fk: index,
     };
-    isContents.current.value = '';
-    onReplyC(createForm);
+
+    // 저장에 성공했을 때만 입력칸을 비운다 (실패하면 쓴 내용을 그대로 둔다)
+    const isSaved = await onReplyC(createForm);
+    if (isSaved !== false) {
+      isContents.current.value = '';
+    }
   };
 
   return (

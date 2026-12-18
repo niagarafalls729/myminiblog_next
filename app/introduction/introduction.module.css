@@ -215,6 +215,7 @@
 /* 그라데이션 숫자: 줄 높이 1 이면 글자 윗부분이 잘리므로 1.2 + 위 여백 */
 .statValue {
   padding-top: 2px;
+  font-family: var(--font-display);
   font-size: 2.6rem;
   font-weight: 700;
   line-height: 1.2;
@@ -349,7 +350,7 @@
 .about_me {
   margin: 0;
   font-size: 1.2rem;
-  font-weight: 300;
+  font-weight: 400;
   line-height: 1.9;
   color: var(--color-text-primary);
 }
@@ -410,6 +411,7 @@
      한글 윗부분이 잘려 보인다. 줄 높이를 넉넉히 주고 위쪽 여백을 조금 둔다. */
 .featuredValue {
   position: relative;
+  font-family: var(--font-display);
   align-self: flex-start;
   padding: 4px 36px 2px 0; /* 오른쪽은 ↗ 화살표와 겹치지 않도록 */
   font-size: 2.8rem;
@@ -474,7 +476,7 @@
   border-radius: var(--radius-pill);
   background: var(--color-surface-variant);
   color: var(--color-text-secondary);
-  font-size: 0.75rem;
+  font-size: 0.8rem;
 }
 
 /* 오른쪽 위 ↗ 화살표 */
@@ -623,7 +625,7 @@
 .terminalHint {
   margin: 14px 0 0;
   color: var(--color-text-secondary);
-  font-size: 0.85rem;
+  font-size: 0.9rem;
 }
 
 .terminalHint kbd {
@@ -634,7 +636,7 @@
   border-radius: 6px;
   background: var(--color-surface);
   color: var(--color-text-primary);
-  font-family: 'Consolas', 'Menlo', monospace;
+  font-family: var(--font-mono);
   font-size: 0.8rem;
 }
 

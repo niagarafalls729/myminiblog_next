@@ -31,6 +31,29 @@ const PLAYGROUND_MENUS = [
 ];
 const PLAYGROUND_TITLE = '놀이터';
 
+// 다크모드 켜기·끄기 버튼 (PC·모바일 메뉴에서 같이 쓴다)
+//  - 라이트 모드에서는 달, 다크 모드에서는 해 아이콘을 보여 준다.
+//  - 예전에는 숨긴 <button id="dark"> + <label> 을 PC·모바일에 하나씩 둬서 id 가 두 번 나왔다.
+const DarkModeButton = ({ darkV, onToggle }) => {
+  const label = darkV ? '라이트 모드로 바꾸기' : '다크 모드로 바꾸기';
+
+  return (
+    <button
+      type="button"
+      className="theme-toggle"
+      onClick={onToggle}
+      aria-label={label}
+      title={label}
+    >
+      {darkV ? (
+        <FontAwesomeIcon icon={faSun} className="theme-icon sun-icon active" />
+      ) : (
+        <FontAwesomeIcon icon={faMoon} className="theme-icon moon-icon active" />
+      )}
+    </button>
+  );
+};
+
 // 현재 페이지 상태를 유지하는 스마트 링크 컴포넌트
 const SmartLink = ({ href, children, className, onClick, as }) => {
   const pathname = usePathname();
@@ -186,24 +209,7 @@ const Pc = () => {
               {/* 오른쪽 도구 모음: 시즌 테마 고르기 + 다크모드 */}
               <div className="nav-tools">
                 <SeasonThemeButton align="right" />
-                <button
-                  style={{ display: 'none' }}
-                  id="dark"
-                  onClick={() => dispatch(toggleDarkAndLight())}
-                ></button>
-                <label htmlFor="dark" className="theme-toggle">
-                  {darkV ? (
-                    <FontAwesomeIcon
-                      icon={faSun}
-                      className="theme-icon sun-icon active"
-                    />
-                  ) : (
-                    <FontAwesomeIcon
-                      icon={faMoon}
-                      className="theme-icon moon-icon active"
-                    />
-                  )}
-                </label>
+                <DarkModeButton darkV={darkV} onToggle={() => dispatch(toggleDarkAndLight())} />
               </div>
             </div>
           </div>
@@ -221,7 +227,6 @@ const Mo = props => {
   const dispatch = useAppDispatch();
 
   const handleShowNavbar = () => {
-    console.log('handleShowNavbar');
     setShowNavbar(!showNavbar);
     if (!showNavbar) {
       document.body.style.overflow = 'hidden'; // body에 CSS를 적용
@@ -232,12 +237,9 @@ const Mo = props => {
 
   const [expanded, setExpanded] = useState(false);
 
-  const handleChange = panel => (event, isExpanded) => {
+  // 펼침 메뉴(나의 여정 등)를 누르면 펼치고, 이미 펼친 것을 다시 누르면 접는다
+  const handleChange = panel => () => {
     setExpanded(panel === expanded ? false : panel);
-  };
-  const [open, setOpen] = useState(true);
-  const handleClick = () => {
-    setOpen(!open);
   };
 
   return (
@@ -245,58 +247,36 @@ const Mo = props => {
       <div className="mo_display">
         {/* 왼쪽 도구 모음: 다크모드 + 시즌 테마 고르기 */}
         <div className="logo nav-tools" style={{ zIndex: 25 }}>
-          <button
-            style={{ display: 'none' }}
-            id="dark"
-            onClick={() => dispatch(toggleDarkAndLight())}
-          ></button>
-          <label htmlFor="dark" style={{ zIndex: 25 }} className="theme-toggle">
-            {props.darkV ? (
-              <FontAwesomeIcon
-                icon={faSun}
-                className="theme-icon sun-icon active"
-              />
-            ) : (
-              <FontAwesomeIcon
-                icon={faMoon}
-                className="theme-icon moon-icon active"
-              />
-            )}
-          </label>
+          <DarkModeButton darkV={props.darkV} onToggle={() => dispatch(toggleDarkAndLight())} />
           <SeasonThemeButton align="left" />
         </div>
         <div style={{ zIndex: 25 }}>
-          <Link href="/">
-            <label htmlFor="home">
-              <FontAwesomeIcon icon={faHome} />
-            </label>
+          <Link href="/" aria-label="홈으로">
+            <FontAwesomeIcon icon={faHome} />
           </Link>
         </div>
-        <div className="menu-icon" onClick={handleShowNavbar}>
+        <button
+          type="button"
+          className="menu-icon"
+          onClick={handleShowNavbar}
+          aria-label={showNavbar ? '메뉴 닫기' : '메뉴 열기'}
+          aria-expanded={showNavbar}
+        >
           {!showNavbar ? (
             <FontAwesomeIcon icon={faBars} />
           ) : (
             <FontAwesomeIcon icon={faTimes} />
           )}
-        </div>
-        <div
-          className={`nav-elements main  ${showNavbar && 'active'}`}
-          // style={{
-          //   backgroundColor: props.darkV ? "#eff2f5" : "black",
-          // }}
-          style={{
-            backgroundColor: !props.darkV ? '#eff2f5' : 'black',
-          }}
-        >
+        </button>
+        {/* 오른쪽에서 열리는 모바일 메뉴 (배경색은 nav.css 의 .mobile-drawer) */}
+        <div className={`nav-elements main mobile-drawer ${showNavbar ? 'active' : ''}`}>
           <div className={'navUp'}>
-            <ul>
-              <Typed
-                setText={[
-                  '안녕하세요!<br/> <strong> 지수 </strong>의 블로그입니다.',
-                  '오늘(' + formattedDate + ')도 <br/>좋은 하루 보내세여>__@',
-                ]}
-              ></Typed>
-            </ul>
+            <Typed
+              setText={[
+                '안녕하세요!<br/> <strong> 지수 </strong>의 블로그입니다.',
+                '오늘(' + formattedDate + ')도 <br/>좋은 하루 보내세여>__@',
+              ]}
+            ></Typed>
           </div>
           <div className={'navDown'}>
             <nav className="mobile-nav">
@@ -436,11 +416,8 @@ const Mo = props => {
 };
 const Navigation = () => {
   const darkV = useAppSelector(state => state.darkAndLight.value);
-  if (darkV) {
-    document.body.setAttribute('data-theme', 'dark');
-  } else {
-    document.body.setAttribute('data-theme', 'light');
-  }
+  // ※ <body data-theme="dark|light"> 는 redux/provider.tsx 의 ThemaMod 가 바꿔 준다.
+  //   (예전에는 여기서 화면을 그리는 도중에 document.body 를 직접 바꿨다)
   return (
     <>
       <Pc></Pc>

@@ -1,15 +1,5 @@
 /** @type {import('next').NextConfig} */
-// const nextConfig = {}
-
-// module.exports = nextConfig
-const path = require('path');
-
 module.exports = {
-  compiler: {
-    styledComponents: {
-      displayName: false,
-    },
-  },
   env: {
     BASE_URL: process.env.BASE_URL,
     // 프론트 Nginx 가 /backend/ 요청을 백 서버(4000)로 넘겨준다 (HTTPS 적용)
@@ -17,11 +7,9 @@ module.exports = {
   },
   reactStrictMode: true,
   typescript: {
-    // !! WARN !!
-    // Dangerously allow production builds to successfully complete even if
-    // your project has type errors.
-    // !! WARN !!
-    ignoreBuildErrors: true,
+    // 타입 에러가 있으면 빌드를 멈춘다. (예전에는 true 로 에러를 무시했다)
+    // npx tsc --noEmit 으로 미리 확인할 수 있다.
+    ignoreBuildErrors: false,
   },
   images: {
     remotePatterns: [
@@ -74,14 +62,4 @@ module.exports = {
       },
     ],
   },
-  // async rewrites() {
-  //   return [
-
-  //     {
-  //       source: "/:path*",
-  //       destination: "http://158.180.78.245:4000/:path*",
-  //     },
-
-  //   ];
-  // },
 };

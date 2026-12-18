@@ -13,13 +13,11 @@ export let persistor = persistStore(store);
 export function ThemaMod({ children }: { children: React.ReactNode }) {
   const darkV = useAppSelector(state => state.darkAndLight.value);
 
-  // 다크모드 상태를 body에 적용
+  // 다크모드 상태를 <html data-theme="dark|light"> 에 적용
+  //  - 처음 열 때는 app/layout.tsx 의 THEME_INIT_SCRIPT 가 화면을 그리기 전에 먼저 붙여 둔다. (흰 화면 깜빡임 방지)
+  //  - 여기서는 버튼으로 바꿨을 때 따라 바꾼다.
   React.useEffect(() => {
-    if (darkV) {
-      document.body.setAttribute('data-theme', 'dark');
-    } else {
-      document.body.setAttribute('data-theme', 'light');
-    }
+    document.documentElement.setAttribute('data-theme', darkV ? 'dark' : 'light');
   }, [darkV]);
 
   return <>{children}</>;

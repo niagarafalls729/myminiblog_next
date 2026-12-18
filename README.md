@@ -3,13 +3,13 @@
 저의 작은 블로그를 만들었습니다.
 
 언제나 문의는 환영입니다 ! : 010-9898-9845
-front : next.js 13 , redux 
+front : Next.js 16 (App Router), React 19, Redux Toolkit
 
 back : node express
 
-server : ubuntu , nginx 
+server : ubuntu , nginx , pm2
 
 dbms : oracle
 
 
-http://158.180.73.109/
+https://jisu-dev.duckdns.org/

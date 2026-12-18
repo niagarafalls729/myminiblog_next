@@ -1,7 +1,6 @@
 // combineReducers 도 @reduxjs/toolkit 에서 가져온다. ('redux' 는 package.json 에 직접 없는 패키지)
 import { configureStore, combineReducers } from '@reduxjs/toolkit';
 import darkSlice from './features/darkSlice';
-import counterReducerJS from './features/counterSliceJS';
 import userSlice from './features/userSlice';
 import weatherSlice from './features/weatherSlice';
 import seasonThemeSlice from './features/seasonThemeSlice';
@@ -11,7 +10,6 @@ import { persistReducer } from 'redux-persist';
 import storage from './storage';
 
 const reducers = combineReducers({
-  counter: counterReducerJS,
   user: userSlice,
   darkAndLight: darkSlice,
   weather: weatherSlice,
@@ -22,7 +20,8 @@ const persistConfig = {
   key: 'root',
   //로컬스토리지를 사용할 것이기때문에 storage를 적어주었다
   storage,
-  whitelist: ['user', 'counter', 'darkAndLight', 'weather', 'seasonTheme'],
+  // ※ 예전 테스트 페이지(/redux)용 counter 는 지웠다. 브라우저에 남아 있는 counter 값은 무시된다.
+  whitelist: ['user', 'darkAndLight', 'weather', 'seasonTheme'],
 };
 
 const persistedReducer = persistReducer(persistConfig, reducers);

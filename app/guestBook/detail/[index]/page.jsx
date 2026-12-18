@@ -121,20 +121,23 @@ export default function GuestBookDetail() {
     }
   };
 
+  // 댓글 저장 → 성공하면 true, 실패하면 false 를 돌려준다
+  //  (BaseReply 는 성공했을 때만 입력칸을 비워서, 실패해도 쓴 댓글이 사라지지 않는다)
   const replyCreate = async e => {
     e.guestbook_fk = params.index;
-    console.log('댓글 생성:', e);
-    
+
     try {
       const rtn = await savePost('guestBook/reply', e);
       Swal.fire(rtn.message);
-      
+
       // 댓글 목록만 다시 가져오기
       const updatedData = await axiosGet('guestBook/reply', { index: params.index });
       setArrFrom(updatedData || []);
+      return true;
     } catch (error) {
       console.error('댓글 생성 실패:', error);
       Swal.fire('댓글 생성에 실패했습니다.');
+      return false;
     }
   };
 

@@ -2,34 +2,18 @@
 import { useState, useRef } from 'react';
 import useIsClient from '@/hooks/useIsClient';
 
-import { axiosGet } from '@/api/baseGet';
 import Button from '@/components/ui/Button';
 import styles from './create.module.css';
 import Input from '@/components/ui/Input';
 import PageHeader from '@/components/layout/PageHeader';
 import BasicEditor from '@/components/editor/index';
 import { useAppSelector } from '@/redux/hooks';
-import { useRouter, useParams, usePathname } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faRefresh } from '@fortawesome/free-solid-svg-icons';
 
-import { savePost } from '@/api/baseGet';
 import dayjs from 'dayjs';
 import Swal from 'sweetalert2';
-
-const stylesCSS = {
-  input: {
-    '& input[type=number]': {
-      MozAppearance: 'textfield',
-    },
-    '& input[type=number]::-webkit-outer-spin-button': {
-      WebkitAppearance: 'none',
-    },
-    '& input[type=number]::-webkit-inner-spin-button': {
-      WebkitAppearance: 'none',
-    },
-  },
-};
 
 // captcha 용 4자리 숫자 (1000 ~ 9999)
 const generateRandomNumber = () =>
@@ -50,6 +34,9 @@ export default function BaseCreate(props) {
   const isContents = useRef(null);
   const isCaptcha = useRef(null);
   const isPw = useRef(null);
+  // 저장 중인지 (저장하기 버튼을 여러 번 눌러 글이 두 번 올라가는 것을 막는다)
+  const isSaving = useRef(false);
+  const [saving, setSaving] = useState(false);
 
   const [titlelErr, settitlelErr] = useState(false);
   const [helperText, setHelperText] = useState('');
@@ -88,14 +75,30 @@ export default function BaseCreate(props) {
   };
 
   const fn_save = async () => {
+    // 이미 저장 중이면 무시 (버튼 연타 방지)
+    if (isSaving.current) {
+      return;
+    }
+
+    // 제목은 꼭 있어야 한다
+    if (!isTitle.current.value.trim()) {
+      errCHK();
+      isTitle.current.focus();
+      return Swal.fire('제목을 입력해주세요!');
+    }
+
     // 글쓰기: 비회원은 captcha 를 확인한다. (로그인 회원은 통과)
     if (!userStatus && isCreateMode && captcha != isCaptcha.current.value) {
       return Swal.fire('Captcha가 틀립니다!');
     }
 
-    // 수정: 비밀번호가 맞는지는 서버에서 확인한다. (화면으로는 글 비밀번호가 내려오지 않음)
-    //       여기서는 입력했는지만 확인한다.
-    if (!isCreateMode && !isPw.current.value) {
+    // 비밀번호
+    //  - 비회원 글쓰기: 나중에 수정·삭제할 때 쓰므로 꼭 입력한다.
+    //    (비밀번호 없이 올린 글은 서버가 수정·삭제를 막아서 아무도 지울 수 없게 된다)
+    //  - 수정: 맞는지는 서버에서 확인한다. (화면으로는 글 비밀번호가 내려오지 않음) 여기서는 입력했는지만 확인한다.
+    const needsPassword = !isCreateMode || !userStatus;
+    if (needsPassword && !isPw.current.value) {
+      isPw.current.focus();
       return Swal.fire('비밀번호를 입력해주세요!');
     }
 
@@ -109,7 +112,14 @@ export default function BaseCreate(props) {
       password: isPw.current.value,
     };
     // ※ 비밀번호가 브라우저 콘솔에 찍히지 않도록 createForm 을 로그로 남기지 않는다.
-    save(createForm);
+    isSaving.current = true;
+    setSaving(true);
+    try {
+      await save(createForm);
+    } finally {
+      isSaving.current = false;
+      setSaving(false);
+    }
   };
 
   return !mounted ? (
@@ -188,8 +198,10 @@ export default function BaseCreate(props) {
           style={{ display: isCreateMode && userStatus ? 'none' : 'flex' }}
         >
           <div className={styles.passwordInput}>
+            {/* 예전에는 글쓰기 때 type="number" 라 숫자만 되고 입력한 비밀번호가 그대로 보였다 */}
             <Input
-              type={isCreateMode ? 'number' : 'password'}
+              type="password"
+              autoComplete={isCreateMode ? 'new-password' : 'current-password'}
               placeholder={getPasswordPlaceholder()}
               fullWidth
               ref={isPw}
@@ -199,8 +211,14 @@ export default function BaseCreate(props) {
 
         {/* 저장 */}
         <div className={styles.saveRow}>
-          <Button fullWidth variant="primary" size="large" onClick={fn_save}>
-            저장하기
+          <Button
+            fullWidth
+            variant="primary"
+            size="large"
+            onClick={fn_save}
+            disabled={saving}
+          >
+            {saving ? '저장하는 중...' : '저장하기'}
           </Button>
         </div>
       </div>

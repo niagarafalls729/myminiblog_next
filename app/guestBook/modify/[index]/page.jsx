@@ -36,7 +36,14 @@ export default function CreateAndModify() {
   const modifyApi = async e => {
     e.index = params.index;
     const replacePath = path.replace('modify', 'create');
-    const rtn = await savePost(replacePath, e);
+    let rtn;
+    try {
+      rtn = await savePost(replacePath, e);
+    } catch (error) {
+      // 네트워크 오류·서버 오류 → 수정 화면에 그대로 머문다
+      Swal.fire('수정하지 못했습니다. 잠시 후 다시 시도해주세요.');
+      return;
+    }
 
     // 비밀번호가 틀리면 서버가 code '0001' 을 돌려준다. → 수정 화면에 그대로 머문다.
     if (rtn.code !== '0000') {

@@ -44,11 +44,11 @@
 }
 
 .section h2 {
-  color: #333;
+  color: var(--color-text-primary);
   margin-bottom: 25px;
   font-size: 1.5rem;
   font-weight: 600;
-  border-bottom: 2px solid #667eea;
+  border-bottom: 2px solid var(--brand);
   padding-bottom: 10px;
 }
 
@@ -76,12 +76,12 @@
 
 .formGroup input:focus {
   outline: none;
-  border-color: #667eea;
-  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px rgba(var(--brand-rgb), 0.15);
 }
 
 .formGroup input::placeholder {
-  color: #999;
+  color: var(--color-text-disabled);
 }
 
 .passwordInput {
@@ -114,23 +114,23 @@
 }
 
 .passwordToggle:hover {
-  background: rgba(102, 126, 234, 0.1);
+  background: var(--brand-soft);
   transform: translateY(-50%) scale(1.1);
 }
 
 .disabledInput {
   background: #f8f9fa !important;
-  color: #6c757d !important;
+  color: var(--color-text-secondary) !important;
   cursor: not-allowed;
 }
 
 .errorInput {
-  border-color: #dc3545 !important;
+  border-color: var(--color-error) !important;
   background: #fff5f5 !important;
 }
 
 .errorInput:focus {
-  border-color: #dc3545 !important;
+  border-color: var(--color-error) !important;
   box-shadow: 0 0 0 3px rgba(220, 53, 69, 0.1) !important;
 }
 
@@ -138,11 +138,11 @@
   display: block;
   margin-top: 5px;
   font-size: 0.85rem;
-  color: #6c757d;
+  color: var(--color-text-secondary);
 }
 
 .errorText {
-  color: #dc3545;
+  color: var(--color-error);
 }
 
 .submitButton {
@@ -183,7 +183,7 @@
 
 .submitButton:hover {
   transform: translateY(-2px);
-  box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+  box-shadow: 0 8px 25px rgba(var(--brand-rgb), 0.4);
 }
 
 .submitButton:active {
@@ -222,11 +222,11 @@
 
 [data-theme='dark'] .section h2 {
   color: #ffffff;
-  border-bottom-color: #90caf9;
+  border-bottom-color: var(--brand);
 }
 
 [data-theme='dark'] .formGroup label {
-  color: #b0b0b0;
+  color: var(--color-text-secondary);
 }
 
 [data-theme='dark'] .formGroup input {
@@ -247,7 +247,7 @@
 }
 
 [data-theme='dark'] .formGroup input:focus {
-  border-color: #90caf9;
+  border-color: var(--brand);
   box-shadow: 0 0 0 3px rgba(144, 202, 249, 0.1);
 }
 
@@ -256,13 +256,8 @@
   color: #888 !important;
 }
 
-[data-theme='dark'] .submitButton {
-  background: linear-gradient(135deg, #90caf9 0%, #2196f3 100%);
-}
-
-[data-theme='dark'] .submitButton:hover {
-  box-shadow: 0 8px 25px rgba(144, 202, 249, 0.4);
-}
+/* 다크모드 저장 버튼은 라이트와 같은 브랜드 그라데이션을 쓴다.
+   (예전 연한 파랑 #90caf9 위 흰 글자는 대비가 약 1.8:1 이라 잘 안 보였다) */
 
 /* 반응형 디자인 */
 @media (max-width: 768px) {

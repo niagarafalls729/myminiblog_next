@@ -148,7 +148,7 @@
 }
 
 .actionSub {
-  font-size: 0.74rem;
+  font-size: 0.78rem;
   font-weight: 400;
   color: var(--color-text-secondary);
   word-break: keep-all;
@@ -178,7 +178,7 @@
   padding: 1px 7px;
   border-radius: var(--radius-pill);
   background: var(--color-surface-variant);
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   font-weight: 500;
 }
 
@@ -239,6 +239,6 @@
   border-radius: var(--radius-pill);
   background: var(--gradient-brand);
   color: var(--color-on-brand);
-  font-size: 0.66rem;
+  font-size: 0.72rem;
   font-weight: 700;
 }

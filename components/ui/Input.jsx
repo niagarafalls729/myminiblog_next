@@ -60,11 +60,13 @@ export default function Input({
         required={required}
         {...props}
       />
-      {(error || helperText) && (
+      {/* 안내 문구: error 는 빨간색으로 보여 줄지(true/false)만 정하고, 글자는 helperText 를 쓴다
+          (예전 {error || helperText} 는 error 가 true 이면 화면에 아무것도 나오지 않았다) */}
+      {helperText && (
         <div
           className={`${styles.helperText} ${error ? styles.errorText : ''}`}
         >
-          {error || helperText}
+          {helperText}
         </div>
       )}
     </div>

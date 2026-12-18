@@ -27,23 +27,30 @@
 }
 
 :root {
-  --color-primary-accent: #2614c7;
-  --color-primary: #000;
-  --color-button: #3d486c;
-  --color-paragraph: #797979;
-  --color-button-text: rgb(255, 255, 255);
-  --color-background: #fff;
-  --color-anchor: #000aff;
-  --color-span: rgb(255, 255, 255);
-  --color-p: rgb(255, 255, 255);
+  /* ───────── 글꼴 ─────────
+   * 글꼴 이름을 직접 적지 말고 이 변수를 쓴다. (파일과 설명은 app/fonts/README.md)
+   *  --font-sans    : 본문·메뉴·버튼 (Pretendard)
+   *  --font-display : 큰 제목·로고·큰 숫자 (G마켓 산스 Bold, app/layout.tsx 에서 --font-gmarket 을 만든다)
+   *  --font-mono    : 코드·터미널
+   */
+  --font-sans:
+    'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui,
+    'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif;
+  --font-display: var(--font-gmarket), var(--font-sans);
+  --font-mono: 'D2Coding', Consolas, Menlo, 'Courier New', monospace;
 
-  /* 다크모드용 변수들 */
+  /* 예전부터 쓰던 색 (일부 화면에서 아직 사용) */
+  --color-primary-accent: #2614c7;
+  --color-background: #fff;
+
+  /* 화면 기본 색 (라이트) */
   --color-surface: #ffffff;
   --color-surface-variant: #f6f7f9;
   --color-border: #e7e9ee;
+  /* 글자색: 흰 배경 기준 대비 → 기본 15.8 : 1 / 보조 7.5 : 1 / 흐린 글자 4.8 : 1 (모두 웹 접근성 기준 4.5 : 1 이상) */
   --color-text-primary: #1f2328;
-  --color-text-secondary: #6b7280;
-  --color-text-disabled: #9ca3af;
+  --color-text-secondary: #4b5563;
+  --color-text-disabled: #6b7280;
   --color-error: #d32f2f;
   --color-success: #2e7d32;
   --color-warning: #ed6c02;
@@ -93,22 +100,16 @@
 
 [data-theme='dark'] {
   --color-primary-accent: #90caf9;
-  --color-primary: #ffffff;
-  --color-button: #90caf9;
-  --color-paragraph: #b0b0b0;
-  --color-button-text: #000000;
   --color-background: #0f1115;
-  --color-anchor: #90caf9;
-  --color-span: #ffffff;
-  --color-p: #ffffff;
 
-  /* 다크모드용 변수들 */
+  /* 화면 기본 색 (다크) */
   --color-surface: #181b21;
   --color-surface-variant: #22262e;
   --color-border: #2f343d;
+  /* 글자색: 카드 배경(#181b21) 기준 대비 → 기본 16 : 1 / 보조 8.8 : 1 / 흐린 글자 5.4 : 1 */
   --color-text-primary: #f3f4f6;
-  --color-text-secondary: #a1a8b3;
-  --color-text-disabled: #6b7280;
+  --color-text-secondary: #b4bac4;
+  --color-text-disabled: #8a919c;
   --color-error: #f44336;
   --color-success: #4caf50;
   --color-warning: #ff9800;
@@ -129,41 +130,40 @@
   box-sizing: border-box;
 }
 
-@font-face {
-  font-family: 'GmarketSans';
-  font-weight: 700; /* Bold */
-  font-style: normal;
-  src: url('/fonts/GmarketSansTTFBold.ttf') format('truetype');
-}
-
-@font-face {
-  font-family: 'GmarketSans';
-  font-weight: 500; /* Medium */
-  font-style: normal;
-  src: url('/fonts/GmarketSansTTFMedium.ttf') format('truetype');
-}
-
-@font-face {
-  font-family: 'GmarketSans';
-  font-weight: 300; /* Light */
-  font-style: normal;
-  src: url('/fonts/GmarketSansTTFLight.ttf') format('truetype');
-}
-
 body {
   margin: 0;
   background-color: var(--color-background);
-  color: var(--color-primary);
-  font-family: 'GmarketSans', sans-serif; /* 폰트 패밀리 적용 */
+  color: var(--color-text-primary);
+  font-family: var(--font-sans);
+  line-height: 1.6;
+  /*
+   * 줄바꿈 규칙
+   *  - keep-all : 한글 단어를 중간에서 자르지 않는다. (예전 break-all 은 "까/지" 처럼 단어를 쪼갰다)
+   *  - anywhere : 한 줄보다 긴 영어·URL 은 어디서든 잘라서 화면 밖으로 넘치지 않게 한다.
+   */
+  word-break: keep-all;
+  overflow-wrap: anywhere;
   transition: background 0.3s ease;
 }
 
 button {
-  color: var(--color-primary);
+  color: var(--color-text-primary);
 }
 
-* {
-  font-family: 'GmarketSans', sans-serif; /* 폰트 패밀리 적용 */
+/* 코드·키보드 표시는 고정폭 글꼴 */
+code,
+kbd,
+pre,
+samp {
+  font-family: var(--font-mono);
+}
+
+/* 큰 제목은 G마켓 산스, 한글 제목은 글자 사이를 살짝 좁혀야 단단해 보인다 */
+h1,
+h2 {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+  line-height: 1.3;
 }
 
 h1 {
@@ -179,40 +179,29 @@ h2 {
 h3 {
   font-size: 2rem;
   margin-top: 10px;
-  font-weight: 500;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.35;
 }
 
+/* 본문: 얇은 글씨(300)는 화면에서 흐리게 보여서 보통 굵기(400)로 쓴다 */
 p {
   font-size: 18px;
-  font-weight: 300;
+  font-weight: 400;
+  line-height: 1.75;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --foreground-rgb: 255, 255, 255;
-    --background-start-rgb: 0, 0, 0;
-    --background-end-rgb: 0, 0, 0;
-  }
-}
-
-[data-theme='dark'] .ql-editor.ql-blank[data-placeholder]:before {
-  color: gray;
+/* 에디터(Quill) 빈 칸 안내 문구: 실제 글자와 헷갈리지 않게 흐린 색 */
+.ql-editor.ql-blank[data-placeholder]::before {
+  color: var(--color-text-disabled);
 }
 
 [data-theme='dark'] .ql-formats * {
   stroke: white !important;
 }
 
-[data-theme='light'] .ql-editor.ql-blank[data-placeholder]:before {
-  color: black;
-}
-
 .wrap {
   padding: 10px;
-}
-
-div {
-  word-break: break-all;
 }
 
 /* 모바일 여백 통일 */

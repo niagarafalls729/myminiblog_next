@@ -1,50 +1,37 @@
 import { createSlice } from '@reduxjs/toolkit';
 
-// localStorage에서 사용자 정보를 가져오거나 기본값 사용
-const getInitialState = () => {
-  if (typeof window !== 'undefined') {
-    const savedUser = localStorage.getItem('user');
-    if (savedUser) {
-      return JSON.parse(savedUser);
-    }
-  }
-  return {
-    id: '',
-    status: false,
-    email: '',
-  };
+// 로그인하지 않은 상태 (처음 값이자 로그아웃했을 때 돌아갈 값)
+//  - 로그인 정보를 브라우저에 저장하고 다시 불러오는 일은 redux-persist(redux/store.ts)가 한다.
+//  - 예전에는 페이지를 열 때 localStorage 'user' 값으로 처음 값을 만들고 로그아웃 때 그 값으로 되돌려서,
+//    "로그인 → 새로고침 → 로그아웃" 하면 로그인 상태로 되돌아가는 버그가 있었다.
+const LOGGED_OUT_USER = {
+  id: '',
+  status: false,
+  email: '',
 };
 
-const initialState = getInitialState();
+// 예전에 따로 저장하던 localStorage 키 (지금은 쓰지 않아서 로그인·로그아웃 때 지운다)
+const LEGACY_USER_STORAGE_KEY = 'user';
+
+const removeLegacyUserStorage = () => {
+  if (typeof window !== 'undefined') {
+    localStorage.removeItem(LEGACY_USER_STORAGE_KEY);
+  }
+};
+
 const userSlice = createSlice({
   name: 'user',
-  initialState,
+  initialState: LOGGED_OUT_USER,
   reducers: {
     setUser: (state, action) => {
-      console.log('setUser::action:;', action);
-      console.log('setUser::action:;', action.payload.id);
       state.status = true;
       state.email = action.payload.email;
       state.id = action.payload.id;
-
-      // localStorage에 사용자 정보 저장
-      if (typeof window !== 'undefined') {
-        localStorage.setItem(
-          'user',
-          JSON.stringify({
-            id: action.payload.id,
-            status: true,
-            email: action.payload.email,
-          })
-        );
-      }
+      removeLegacyUserStorage();
     },
-    logout: state => {
-      // localStorage에서 사용자 정보 제거
-      if (typeof window !== 'undefined') {
-        localStorage.removeItem('user');
-      }
-      return initialState;
+    logout: () => {
+      removeLegacyUserStorage();
+      return LOGGED_OUT_USER;
     },
   },
 });

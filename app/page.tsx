@@ -1,9 +1,6 @@
-import Image from 'next/image';
 import Introduction from './introduction/page';
-import 'animate.css';
-// 에디터 스타일 (예전 react-quill 은 React 19 미지원이라 react-quill-new 로 교체)
-import 'react-quill-new/dist/quill.snow.css';
 
+// 메인 주소(/)는 소개 화면을 그대로 보여 준다. (실제 내용은 app/introduction/page.jsx)
 export default function Home() {
   return <Introduction />;
 }

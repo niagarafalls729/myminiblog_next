@@ -97,9 +97,10 @@
   font-size: 0.85rem;
 }
 
+/* 단축키 안내: 어두운 창 배경(#1e1b2e) 위에서도 읽히도록 밝게 (대비 약 6.5:1) */
 .shortcut {
-  color: #6b6b80;
-  font-size: 0.75rem;
+  color: #a1a1b5;
+  font-size: 0.8rem;
 }
 
 /* 출력 + 입력 영역 */

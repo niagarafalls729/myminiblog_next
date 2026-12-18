@@ -11,39 +11,42 @@ import Link from 'next/link';
 // ※ 화면 상태를 쓰지 않는 순수 함수라 컴포넌트 밖에 둔다.
 //   (컴포넌트 안에 두면 그릴 때마다 새로 만들어져 useEffect 의존성 문제가 생긴다)
 
-// 날짜 형식을 MM-DD HH:mm으로 변환하는 함수
+// 날짜를 목록용 "MM-DD HH:mm" 으로 바꾸는 함수
+//  - 백엔드(sqlExecute 의 convertToKoreanTime)가 이미 한국 시간 "YYYY-MM-DD HH:mm" 으로 보내 준다.
+//    → 글자에서 월·일·시·분만 꺼내 그대로 쓴다.
+//    (예전에는 이 값에 9시간을 한 번 더 더해서 목록 시간이 상세 화면보다 9시간 늦게 나왔다)
+//  - 혹시 "2025-08-16T12:56:00Z" 처럼 시간대가 붙은 값이 오면 한국 시간으로 바꿔서 보여 준다.
+const KOREAN_DATE_PATTERN = /^(\d{4})-(\d{2})-(\d{2})\s+(\d{2}):(\d{2})/;
+
+const koreanTimeFormatter = new Intl.DateTimeFormat('en-US', {
+  timeZone: 'Asia/Seoul',
+  month: '2-digit',
+  day: '2-digit',
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
+});
+
 const formatDate = dateString => {
   if (!dateString) return '날짜 없음';
 
-  try {
-    const date = new Date(dateString);
-    if (isNaN(date.getTime())) {
-      // 이미 한국 시간 형식인 경우 (예: "2025-08-16 21:56")
-      const match = dateString.match(
-        /(\d{4})-(\d{2})-(\d{2})\s+(\d{2}):(\d{2})/
-      );
-      if (match) {
-        const month = match[2];
-        const day = match[3];
-        const hour = match[4];
-        const minute = match[5];
-        return `${month}-${day} ${hour}:${minute}`;
-      }
-      return dateString;
-    }
-
-    // UTC 시간을 한국 시간으로 변환
-    const koreanTime = new Date(date.getTime() + 9 * 60 * 60 * 1000);
-    const month = String(koreanTime.getMonth() + 1).padStart(2, '0');
-    const day = String(koreanTime.getDate()).padStart(2, '0');
-    const hour = String(koreanTime.getHours()).padStart(2, '0');
-    const minute = String(koreanTime.getMinutes()).padStart(2, '0');
-
+  // 1) 백엔드가 보내는 한국 시간 문자열
+  const match = String(dateString).match(KOREAN_DATE_PATTERN);
+  if (match) {
+    const [, , month, day, hour, minute] = match;
     return `${month}-${day} ${hour}:${minute}`;
-  } catch (error) {
-    console.log('날짜 변환 오류:', error);
+  }
+
+  // 2) 시간대가 붙은 날짜 → 한국 시간으로 바꾼다
+  const date = new Date(dateString);
+  if (isNaN(date.getTime())) {
     return dateString;
   }
+  const parts = {};
+  koreanTimeFormatter.formatToParts(date).forEach(part => {
+    parts[part.type] = part.value;
+  });
+  return `${parts.month}-${parts.day} ${parts.hour}:${parts.minute}`;
 };
 
 export default function GuestBook() {

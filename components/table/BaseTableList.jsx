@@ -5,7 +5,7 @@ import Table from '@/components/ui/Table';
 import styles from './baseTableList.module.css';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faPlus } from '@fortawesome/free-solid-svg-icons';
-import Link from '@/node_modules/next/link';
+import Link from 'next/link';
 
 import { useAppSelector } from '@/redux/hooks';
 import useDetect from '@/app/layout/mediaQuery/Detect';
